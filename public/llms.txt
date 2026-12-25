@@ -1,0 +1,17 @@
+# my-notes
+
+> Quiet pages. Private thoughts. An offline-first, end-to-end encrypted personal notes and book-writing Progressive Web App (PWA).
+
+- **URL**: https://my-notes-a4x.pages.dev/
+- **Version**: V1
+
+## Overview
+`my-notes` is a minimalist, distraction-free personal workspace for daily notes, structured Books (by Chapter or Part), and private writing—working 100% offline in the browser and syncing encrypted data across desktop, tablet, and phone.
+
+## Key Features
+- **Offline-First & Cross-Device Sync**: Works without internet in IndexedDB and syncs automatically when online.
+- **End-to-End Encryption**: Notes, Books, Personal Dictionary words, and file/image attachments are encrypted on-device before syncing.
+- **Books, Chapters & Parts**: Organize long-form writing into Books with ordered Chapters/Parts, top & bottom page navigation, Pin support, `#tags`, and `.zip`/`.md` exports.
+- **Locked Books (PIN Vault)**: Hide private books behind a PIN, excluded from normal views, search, and activity until unlocked.
+- **Smart Writing Tools**: Rich-text formatting, Find & Replace, Personal Dictionary (English & Hinglish), Activity Heatmap, Ask AI assistant, and isolated single-page sharing links.
+- **Guest Mode & Accounts**: Try immediately in Guest Mode or sign in with an account (with optional recovery emails and 30-day deleted-notes recovery).

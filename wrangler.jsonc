@@ -1,0 +1,16 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "my-notes",
+  "compatibility_date": "2026-12-13",
+  "pages_build_output_dir": "./public",
+  "ai": {
+    "binding": "AI"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "notepad-db",
+      "database_id": "a88401a4-b9ff-4c99-854d-99d03bbd15ce"
+    }
+  ]
+}

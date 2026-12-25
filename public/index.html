@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-font="serif" data-ruled="false">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0d0f" />
+  <meta name="description" content="my-notes — Offline-first, end-to-end encrypted personal notes and books." />
+  <link rel="canonical" href="https://my-notes-a4x.pages.dev/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="my-notes" />
+  <meta property="og:title" content="my-notes — Quiet pages. Private thoughts." />
+  <meta property="og:description" content="An offline-first, end-to-end encrypted personal notes and book-writing workspace — ready across desktop, tablet, and phone." />
+  <meta property="og:url" content="https://my-notes-a4x.pages.dev/" />
+  <meta property="og:image" content="https://my-notes-a4x.pages.dev/icons/icon-512.png" />
+  <meta property="og:image:alt" content="my-notes app logo" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="my-notes — Quiet pages. Private thoughts." />
+  <meta name="twitter:description" content="An offline-first, end-to-end encrypted personal notes and book-writing workspace." />
+  <meta name="twitter:image" content="https://my-notes-a4x.pages.dev/icons/icon-512.png" />
+  <title>my-notes — Private, Encrypted Personal Notes &amp; Books</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="/icons/favicon.png" type="image/png" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="/js/boot.js"></script>
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar" role="banner">
+      <div class="top-bar-left">
+        <button id="btn-toggle-sidebar" class="icon-btn desktop-only" type="button" title="Toggle sidebar" aria-label="Toggle sidebar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <a href="/" class="brand" id="brand-home">
+          <img src="/icons/my-notes%20logo.png" alt="my-notes logo" class="brand-logo" width="24" height="24" />
+          <span class="brand-name">my-notes</span>
+          <span class="brand-tagline desktop-only">Quiet pages. Private thoughts.</span>
+        </a>
+        <button id="btn-new-entry" class="btn btn-sm new-entry-btn" type="button" title="New Note (Ctrl/Cmd+N)" aria-label="New Note">
+          <span aria-hidden="true">+</span><span class="desktop-only"> New Note</span>
+        </button>
+      </div>
+
+      <div class="top-bar-right">
+        <button id="btn-about-top" class="btn btn-ghost btn-sm landing-nav-btn" type="button" title="About my-notes">
+          About
+        </button>
+        <button id="btn-privacy-top" class="btn btn-ghost btn-sm landing-nav-btn" type="button" title="Privacy Policy">
+          Privacy
+        </button>
+        <button id="sync-status-pill" class="sync-pill hidden" type="button" title="Click to Sync Now (Ctrl/Cmd+S)" aria-live="polite">
+          <span class="sync-label">Synced</span>
+        </button>
+
+        <button id="btn-account-top" class="btn btn-ghost btn-sm account-plain-btn hidden" type="button" title="Account">
+          Guest
+        </button>
+
+        <div class="header-controls desktop-only">
+          <button id="btn-dashboard-top" class="btn btn-ghost btn-sm" type="button" title="Dashboard">
+            Dashboard
+          </button>
+          <button id="btn-books-top" class="btn btn-ghost btn-sm" type="button" title="Books &amp; Chapters">
+            Books
+          </button>
+        </div>
+        <button id="btn-logout-top" class="icon-btn hidden" type="button" title="Sign Out" aria-label="Sign Out">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </button>
+        <button id="btn-settings-top" class="icon-btn desktop-only" type="button" title="Settings, Security &amp; Backup" aria-label="Settings">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Body -->
+    <div class="workspace-container">
+      <!-- Desktop Left Sidebar -->
+      <aside id="sidebar" class="sidebar" aria-label="my-notes Navigation and Archive">
+        <div class="sidebar-section">
+          <div class="quick-search-wrap">
+            <input id="quick-search" name="notepad_quick_search" type="search" class="input" placeholder="Quick search… (Ctrl+K)" autocomplete="off" data-lpignore="true" data-form-type="other" aria-label="Quick search" />
+          </div>
+          <div id="quick-search-results" class="quick-results hidden"></div>
+        </div>
+
+        <div class="sidebar-section">
+          <div class="sidebar-heading">
+            <span>Books</span>
+            <span class="activity-right" style="gap:4px;">
+              <button id="btn-sidebar-books-search" type="button" class="icon-btn" style="padding:3px;min-width:24px;min-height:24px;" title="Search books &amp; pages" aria-label="Search books and pages">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              </button>
+              <button id="btn-sidebar-books" type="button" class="btn btn-ghost btn-sm" style="padding:2px 6px;font-size:11px;">Manage</button>
+            </span>
+          </div>
+          <input id="sidebar-books-search" type="search" class="input hidden" placeholder="Search books &amp; pages…" autocomplete="off" style="margin-bottom:6px;padding:5px 8px;font-size:12.5px;" />
+          <div id="sidebar-books-list" class="archive-tree"></div>
+        </div>
+
+        <div class="sidebar-section">
+          <details class="activity-details">
+            <summary class="sidebar-heading activity-summary">
+              <span>Activity</span>
+              <span class="activity-right">
+                <span id="total-entries-badge" class="muted-badge">0 notes</span>
+                <span class="activity-arrow" aria-hidden="true">▸</span>
+              </span>
+            </summary>
+            <div id="calendar-heatmap" class="calendar-heatmap" style="margin-top:8px;" aria-label="Writing activity heatmap"></div>
+          </details>
+        </div>
+
+        <div class="sidebar-section sidebar-scroll">
+          <div class="sidebar-heading">
+            <span>Recent</span>
+            <button id="btn-sidebar-recent-search" type="button" class="icon-btn" style="padding:3px;min-width:24px;min-height:24px;" title="Search recent notes" aria-label="Search recent notes">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            </button>
+          </div>
+          <input id="sidebar-recent-search" type="search" class="input hidden" placeholder="Search recent notes…" autocomplete="off" style="margin-bottom:6px;padding:5px 8px;font-size:12.5px;" />
+          <div id="recent-notes-list" class="sidebar-list"></div>
+        </div>
+      </aside>
+
+      <!-- Main View Area -->
+      <main id="main-content" class="main-content">
+        <!-- ONE-TIME WELCOME VIEW (After Create Account or Guest Entry) -->
+        <section id="view-welcome" class="view" aria-label="Welcome">
+          <div class="panel-container welcome-panel-wrap">
+            <div class="settings-card welcome-hero">
+              <div class="welcome-header-center">
+                <span id="welcome-kicker" class="landing-kicker">Welcome to my-notes</span>
+                <h2 id="welcome-title" style="margin:6px 0 8px;font-size:28px;">Welcome</h2>
+                <p id="welcome-subtitle" class="muted-text" style="margin:0 0 22px;line-height:1.5;"></p>
+              </div>
+              <div id="welcome-tips-grid" class="welcome-tips-grid"></div>
+              <div class="welcome-cta-center">
+                <button id="btn-welcome-start" type="button" class="btn btn-primary" style="padding:10px 26px;font-size:15px;">Start Writing →</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- DASHBOARD VIEW (Shown after Sign In / Create Account) -->
+        <section id="view-dashboard" class="view" aria-label="Dashboard">
+          <div class="panel-container" style="max-width: 1020px;">
+            <div class="dashboard-hero settings-card">
+              <div class="entry-meta-row">
+                <div>
+                  <span class="landing-kicker">Your Workspace</span>
+                  <h2 id="dash-welcome" style="margin:4px 0 4px;font-size:26px;">Welcome</h2>
+                  <p class="muted-text">Pick up where you left off, open a book index, or start a fresh page.</p>
+                </div>
+                <div class="entry-actions-right" style="flex-wrap:wrap;">
+                  <button id="dash-btn-new-note" type="button" class="btn btn-primary">+ New Note</button>
+                  <button id="dash-btn-new-book" type="button" class="btn btn-secondary">+ New Book</button>
+                  <button id="dash-btn-settings" type="button" class="btn btn-ghost">Settings</button>
+                  <button type="button" class="btn btn-ghost btn-sm btn-back-to-note hidden">← Back</button>
+                </div>
+              </div>
+              <div class="dashboard-stats">
+                <div class="dash-stat-card">
+                  <span class="dash-stat-val" id="dash-stat-notes">0</span>
+                  <span class="dash-stat-label">Total Pages</span>
+                </div>
+                <div class="dash-stat-card">
+                  <span class="dash-stat-val" id="dash-stat-books">0</span>
+                  <span class="dash-stat-label">Books</span>
+                </div>
+                <div class="dash-stat-card">
+                  <span class="dash-stat-val" id="dash-stat-words">0</span>
+                  <span class="dash-stat-label">Total Words</span>
+                </div>
+                <div class="dash-stat-card">
+                  <span class="dash-stat-val" id="dash-stat-dict">0</span>
+                  <span class="dash-stat-label">Dictionary Words</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="dashboard-grid">
+              <div class="settings-card">
+                <div class="entry-meta-row">
+                  <h2>Books &amp; Indexes</h2>
+                  <button id="dash-btn-all-books" type="button" class="btn btn-ghost btn-sm">Manage Books →</button>
+                </div>
+                <div id="dash-books-list" class="lookup-results"></div>
+              </div>
+
+              <div class="settings-card">
+                <div class="entry-meta-row">
+                  <h2>Recent Pages</h2>
+                  <button id="dash-btn-all-lookup" type="button" class="btn btn-ghost btn-sm">All Notes →</button>
+                </div>
+                <div id="dash-recent-list" class="lookup-results"></div>
+              </div>
+            </div>
+
+            <div id="dash-activity-card" class="settings-card" style="cursor:pointer;" title="Open Activity Heatmap">
+              <div class="entry-meta-row" style="margin-bottom:8px;">
+                <h2 style="margin:0;">Activity</h2>
+                <button id="dash-btn-activity" type="button" class="btn btn-ghost btn-sm">Activity Heatmap →</button>
+              </div>
+              <div id="dash-heatmap" class="calendar-heatmap dash-heatmap-compact" aria-label="Writing activity heatmap"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- WRITE VIEW -->
+        <section id="view-write" class="view" aria-label="my-notes Editor">
+          <article class="paper-sheet" id="paper-sheet">
+            <!-- Book Page Prev / Next Navigation (Top) -->
+            <div id="book-pager" class="book-pager hidden" aria-label="Book page navigation">
+              <button id="btn-prev-page" type="button" class="btn btn-secondary btn-sm hidden">← Previous Page</button>
+              <span id="book-pager-info" class="muted-text" style="font-size:12px;"></span>
+              <button id="btn-next-page" type="button" class="btn btn-secondary btn-sm hidden">Next Page →</button>
+            </div>
+            <div class="paper-header">
+              <div class="entry-meta-row">
+                <input id="entry-date" type="datetime-local" class="date-picker" aria-label="Note date and time" />
+                <div id="view-mode-meta" class="view-mode-meta hidden"></div>
+                <div class="entry-actions-right">
+                  <button id="btn-add-next-page" class="btn btn-primary btn-sm hidden" type="button" title="Add next page to this book">+ Add Page</button>
+                  <button id="btn-copy-link" class="icon-btn copy-link-btn" type="button" title="Copy isolated page link" aria-label="Copy page link">
+                    <svg class="copy-link-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                    <span class="copy-link-label hidden">Copied</span>
+                  </button>
+                  <button id="btn-ask-ai" class="btn btn-secondary btn-sm" type="button" title="Ask AI about this note">Ask</button>
+                  <button id="btn-write-mode" class="btn btn-primary btn-sm hidden" type="button" title="Switch to Write mode">Write</button>
+                  <button id="btn-save-now" class="btn btn-primary btn-sm" type="button" title="Save &amp; switch to View mode">Save</button>
+                  <button id="btn-fullscreen" class="icon-btn desktop-only" type="button" title="Distraction-free fullscreen" aria-label="Toggle fullscreen">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                  </button>
+                  <button id="btn-delete-entry" class="icon-btn danger-text" type="button" title="Delete this note" aria-label="Delete note">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+                  </button>
+                </div>
+              </div>
+
+              <h2 id="view-mode-title" class="view-mode-title hidden"></h2>
+
+              <!-- Book & Chapter/Part Number Assignment -->
+              <div class="book-chapter-bar">
+                <select id="entry-book" class="input" aria-label="Book">
+                  <option value="">Standalone Note (No Book)</option>
+                </select>
+                <select id="entry-chapter-type" class="input hidden" aria-label="Chapter or Part" style="max-width: 120px;">
+                  <option value="Chapter">Chapter</option>
+                  <option value="Part">Part</option>
+                </select>
+                <input id="entry-chapter-order" type="number" min="1" class="input hidden" placeholder="No." title="Chapter or Part number" aria-label="Chapter or Part number" style="width: 82px;" />
+              </div>
+
+              <input id="entry-title" name="notepad_page_title" type="text" class="entry-title-input" placeholder="Untitled" spellcheck="true" autocomplete="off" data-lpignore="true" data-form-type="other" aria-label="Note title" />
+              <div id="entry-tags-row" class="entry-tags-row">
+                <div id="entry-tags-list" class="entry-tags-list"></div>
+                <input id="entry-tag-input" type="text" class="entry-tag-input" placeholder="#tag (Enter)" aria-label="Add tag" maxlength="32" autocomplete="off" />
+              </div>
+            </div>
+
+            <!-- Sticky Rich-Text Toolbar & Find/Replace -->
+            <div class="editor-sticky-bar">
+              <div id="editor-toolbar" class="editor-toolbar" role="toolbar" aria-label="Text formatting">
+                <button type="button" class="tb-btn" data-cmd="bold" title="Bold (Ctrl+B)" aria-label="Bold"><strong>B</strong></button>
+                <button type="button" class="tb-btn" data-cmd="italic" title="Italic (Ctrl+I)" aria-label="Italic"><em>I</em></button>
+                <button type="button" class="tb-btn" data-cmd="underline" title="Underline (Ctrl+U)" aria-label="Underline"><u>U</u></button>
+                <button type="button" class="tb-btn" data-cmd="strikeThrough" title="Strikethrough" aria-label="Strikethrough"><s>S</s></button>
+                <span class="tb-sep" aria-hidden="true"></span>
+                <button type="button" class="tb-btn" data-cmd="heading" title="Heading" aria-label="Heading">H</button>
+                <button type="button" class="tb-btn" data-cmd="insertUnorderedList" title="Bullet List" aria-label="Bullet List">•≡</button>
+                <button type="button" class="tb-btn" data-cmd="insertOrderedList" title="Numbered List" aria-label="Numbered List">1≡</button>
+                <button type="button" class="tb-btn" data-cmd="blockquote" title="Blockquote (Indented Block)" aria-label="Blockquote">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="5" x2="4" y2="19"/><line x1="9" y1="7" x2="20" y2="7"/><line x1="9" y1="12" x2="20" y2="12"/><line x1="9" y1="17" x2="16" y2="17"/></svg>
+                </button>
+                <button type="button" class="tb-btn" data-cmd="quoteWrap" title="Wrap selection in double quotes (&quot;...&quot;)" aria-label="Double quotes">""</button>
+                <button type="button" class="tb-btn" data-cmd="insertHorizontalRule" title="Horizontal Rule" aria-label="Horizontal Rule">—</button>
+                <span class="tb-sep" aria-hidden="true"></span>
+                <button type="button" id="btn-find-replace" class="tb-btn" title="Find &amp; Replace" aria-label="Find &amp; Replace">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                </button>
+                <button type="button" id="btn-insert-image" class="tb-btn" title="Insert encrypted image" aria-label="Insert image">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                </button>
+                <button type="button" id="btn-attach-file" class="tb-btn" title="Attach encrypted PDF / file (max 1 MB)" aria-label="Attach PDF or file">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                </button>
+                <input id="input-insert-image" type="file" accept="image/*" hidden />
+                <input id="input-attach-file" type="file" accept=".pdf,application/pdf,image/*,.txt,.md,.doc,.docx" hidden />
+                <button type="button" id="btn-move-to-dict" class="btn btn-primary btn-sm hidden" style="margin-left:6px;padding:3px 9px;font-size:11.5px;white-space:nowrap;" title="Save selected word to your Personal Dictionary">Move to Dictionary</button>
+              </div>
+              <div id="find-replace-bar" class="find-replace-bar hidden" role="region" aria-label="Find and Replace">
+                <input id="fr-find" type="text" class="input fr-input" placeholder="Find…" aria-label="Find text" autocomplete="off" />
+                <input id="fr-replace" type="text" class="input fr-input" placeholder="Replace…" aria-label="Replace with" autocomplete="off" />
+                <span id="fr-count" class="muted-text" style="font-size:12px;min-width:44px;text-align:center;">0/0</span>
+                <button id="btn-fr-next" type="button" class="btn btn-ghost btn-sm">Next</button>
+                <button id="btn-fr-replace" type="button" class="btn btn-secondary btn-sm">Replace</button>
+                <button id="btn-fr-all" type="button" class="btn btn-secondary btn-sm">All</button>
+                <button id="btn-fr-close" type="button" class="icon-symbol-btn" aria-label="Close Find and Replace" title="Close">✕</button>
+              </div>
+            </div>
+
+            <!-- ContentEditable Transparent Body -->
+            <div
+              id="entry-editor"
+              class="entry-editor"
+              contenteditable="true"
+              spellcheck="true"
+              role="textbox"
+              aria-multiline="true"
+              aria-label="Note content"
+              data-placeholder="Start writing your note here…"
+            ></div>
+
+            <div id="entry-attachments-bar" class="entry-attachments-bar hidden" aria-label="Encrypted attachments"></div>
+
+            <!-- Bottom Quick Actions & Page Navigation -->
+            <div id="bottom-actions-bar" class="bottom-actions-bar" aria-label="Bottom note actions">
+              <div class="bottom-actions-left">
+                <button id="btn-prev-page-bottom" type="button" class="btn btn-secondary btn-sm hidden">← Previous Page</button>
+                <button id="btn-next-page-bottom" type="button" class="btn btn-secondary btn-sm hidden">Next Page →</button>
+              </div>
+              <div class="bottom-actions-right">
+                <button id="btn-add-next-page-bottom" type="button" class="btn btn-primary btn-sm hidden">+ Add Page</button>
+                <button id="btn-write-mode-bottom" type="button" class="btn btn-primary btn-sm hidden">Write</button>
+                <button id="btn-save-now-bottom" type="button" class="btn btn-primary btn-sm">Save</button>
+              </div>
+            </div>
+
+            <!-- Editor Footer -->
+            <footer class="paper-footer">
+              <div class="stats-group">
+                <span id="stat-words">0 words</span>
+                <span aria-hidden="true">·</span>
+                <span id="stat-chars">0 chars</span>
+                <span aria-hidden="true">·</span>
+                <span id="stat-read">0 min read</span>
+              </div>
+              <div id="save-indicator" class="save-indicator">Saved locally</div>
+            </footer>
+          </article>
+        </section>
+
+        <!-- BOOKS VIEW (Chapter-wise / Part-wise) -->
+        <section id="view-books" class="view" aria-label="Books and Chapters">
+          <div class="panel-container">
+            <div class="panel-header">
+              <div class="entry-meta-row" style="align-items:flex-start;">
+                <div>
+                  <h2 class="panel-title-h2">Books</h2>
+                  <p class="muted-text">Organize notes into Books by Chapter or Part number. Click a Book to open its index.</p>
+                </div>
+                <button type="button" class="btn btn-ghost btn-sm btn-back-to-note hidden">← Back</button>
+              </div>
+            </div>
+
+            <div class="book-card">
+              <h2>Create New Book</h2>
+              <form id="create-book-form" class="inline-form" autocomplete="off">
+                <input id="new-book-title" name="notepad_book_title" type="text" class="input" placeholder="Book title" autocomplete="off" data-lpignore="true" required />
+                <input id="new-book-desc" name="notepad_book_desc" type="text" class="input" placeholder="Description (optional)" autocomplete="off" data-lpignore="true" />
+                <button type="submit" class="btn btn-primary">Create Book</button>
+              </form>
+            </div>
+
+            <div id="books-container" class="lookup-results"></div>
+          </div>
+        </section>
+
+        <!-- ARCHIVE VIEW -->
+        <section id="view-archive" class="view" aria-label="Archive and Calendar">
+          <div class="panel-container">
+            <div class="panel-header">
+              <h2 class="panel-title-h2">Archive &amp; Calendar</h2>
+              <p class="muted-text">Browse your writing history and notes.</p>
+            </div>
+            <div class="archive-card">
+              <h2>Activity Heatmap</h2>
+              <div id="mobile-heatmap" class="calendar-heatmap"></div>
+            </div>
+            <div class="archive-card">
+              <div class="entry-meta-row" style="margin-bottom:6px;">
+                <h2 style="margin:0;">Books</h2>
+                <button id="btn-mobile-books-search" type="button" class="icon-btn" style="padding:4px;min-width:28px;min-height:28px;" title="Search books &amp; pages" aria-label="Search books and pages">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                </button>
+              </div>
+              <input id="mobile-books-search" type="search" class="input hidden" placeholder="Search books &amp; pages…" autocomplete="off" style="margin-bottom:8px;padding:6px 10px;font-size:13px;" />
+              <div id="mobile-books-tree" class="archive-tree"></div>
+            </div>
+            <div class="archive-card">
+              <div class="entry-meta-row" style="margin-bottom:6px;">
+                <h2 style="margin:0;">Recent</h2>
+                <button id="btn-mobile-recent-search" type="button" class="icon-btn" style="padding:4px;min-width:28px;min-height:28px;" title="Search recent notes" aria-label="Search recent notes">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                </button>
+              </div>
+              <input id="mobile-recent-search" type="search" class="input hidden" placeholder="Search recent notes…" autocomplete="off" style="margin-bottom:8px;padding:6px 10px;font-size:13px;" />
+              <div id="mobile-recent-list" class="sidebar-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SETTINGS VIEW -->
+        <section id="view-settings" class="view" aria-label="Settings, Account, Security and Backup">
+          <div class="panel-container">
+            <div class="panel-header">
+              <div class="entry-meta-row" style="align-items:flex-start;">
+                <div>
+                  <h2 class="panel-title-h2">Settings, Account &amp; Backup</h2>
+                  <p class="muted-text">Full control over your my-notes account, appearance, sync, and backups.</p>
+                </div>
+                <button type="button" class="btn btn-ghost btn-sm btn-back-to-note hidden">← Back</button>
+              </div>
+            </div>
+
+            <!-- Account & Profile (Hidden for Guests; Guests see Create Account card below) -->
+            <div id="settings-account-card" class="settings-card">
+              <details id="account-details" class="activity-details">
+                <summary class="sidebar-heading activity-summary" style="font-size:15px;text-transform:none;letter-spacing:0;color:var(--text-primary);">
+                  <span>Account &amp; Profile</span>
+                  <span class="activity-arrow" aria-hidden="true">▸</span>
+                </summary>
+                <div style="display:flex;flex-direction:column;gap:12px;margin-top:12px;">
+                  <p id="account-status-text" class="muted-text"></p>
+                  <div id="profile-wrap" class="lock-form hidden" style="margin-top:4px;">
+                    <label class="filter-field">
+                      <span>Name (can change anytime)</span>
+                      <input id="profile-name" type="text" class="input" placeholder="Name" />
+                    </label>
+                    <label class="filter-field">
+                      <span>Primary Email (permanent)</span>
+                      <input id="profile-email" type="email" class="input" readonly disabled style="opacity:0.7;cursor:not-allowed;" />
+                    </label>
+                    <label class="filter-field">
+                      <span>Recovery Email 1 (optional)</span>
+                      <input id="profile-recovery-email" type="email" class="input" placeholder="Recovery Email 1" />
+                    </label>
+                    <label class="filter-field">
+                      <span>Recovery Email 2 (optional)</span>
+                      <input id="profile-recovery-email-2" type="email" class="input" placeholder="Recovery Email 2" />
+                    </label>
+                    <button id="btn-save-profile" type="button" class="btn btn-primary" style="align-self:flex-start;">Save Name &amp; Recovery Emails</button>
+                  </div>
+                  <div id="change-password-wrap" class="lock-form hidden" style="margin-top:4px;">
+                    <div class="inline-form">
+                      <input id="cp-current" type="password" class="input" placeholder="Current password" />
+                      <input id="cp-new" type="password" class="input" placeholder="New password (6+ chars)" />
+                      <input id="cp-confirm" type="password" class="input" placeholder="Confirm new password" />
+                      <button id="btn-change-password" type="button" class="btn btn-secondary">Change Password</button>
+                    </div>
+                    <button id="btn-settings-forgot" type="button" class="btn btn-ghost btn-sm" style="align-self:flex-start;">Forgot Password?</button>
+                  </div>
+                  <p id="account-action-msg" class="muted-text"></p>
+                  <div id="account-danger-zone" class="inline-form hidden" style="border-top:1px solid var(--border-subtle);padding-top:12px;margin-top:4px;">
+                    <button id="btn-deactivate-account" type="button" class="btn btn-secondary">Disable Account (30 Days)</button>
+                    <button id="btn-delete-account" type="button" class="btn btn-ghost danger-text">Delete Account</button>
+                  </div>
+                </div>
+              </details>
+            </div>
+
+            <!-- Guest Create Account Prompt (Shown only in Guest mode) -->
+            <div id="guest-account-card" class="settings-card hidden">
+              <h2>Guest Session</h2>
+              <p class="muted-text">You are writing as a Guest on this device. Create an account and your local notes &amp; books will be encrypted and synced across all your devices.</p>
+              <div class="inline-form">
+                <button id="btn-guest-create-account" type="button" class="btn btn-primary">Create Account</button>
+              </div>
+            </div>
+
+            <!-- Appearance -->
+            <div class="settings-card">
+              <h2>Appearance</h2>
+              <div class="setting-row">
+                <div>
+                  <strong>Note &amp; AI Language</strong>
+                  <p class="muted-text">English or English + Hinglish (for Ask AI &amp; word detection)</p>
+                </div>
+                <select id="setting-lang" class="input">
+                  <option value="english">English</option>
+                  <option value="hinglish">English + Hinglish</option>
+                </select>
+              </div>
+              <div class="setting-row">
+                <div>
+                  <strong>Editor Font</strong>
+                  <p class="muted-text">Classic Serif, clean Sans-Serif, or Monospace</p>
+                </div>
+                <select id="setting-font" class="input">
+                  <option value="serif">Serif</option>
+                  <option value="sans">Sans-Serif</option>
+                  <option value="mono">Monospace</option>
+                </select>
+              </div>
+              <div class="setting-row">
+                <div>
+                  <strong>Ruled Paper Lines</strong>
+                  <p class="muted-text">Subtle horizontal notebook lines in the editor</p>
+                </div>
+                <label class="switch">
+                  <input id="setting-ruled" type="checkbox" />
+                  <span class="slider"></span>
+                </label>
+              </div>
+              <div class="setting-row">
+                <div>
+                  <strong>Dark Notebook Background</strong>
+                  <p class="muted-text">Transparent blocks over dark notebook backdrop</p>
+                </div>
+                <label class="switch">
+                  <input id="setting-dark" type="checkbox" />
+                  <span class="slider"></span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Personal Dictionary -->
+            <div class="settings-card">
+              <h2>Personal Dictionary</h2>
+              <p class="muted-text">Words you save via <strong>Move to Dictionary</strong>. You can add or remove words here anytime.</p>
+              <form id="dict-add-form" class="inline-form" autocomplete="off">
+                <input id="dict-add-input" name="notepad_dict_word" type="text" class="input" placeholder="Add a word to dictionary…" autocomplete="off" data-lpignore="true" required />
+                <button type="submit" class="btn btn-primary">Add Word</button>
+              </form>
+              <div id="dict-words-list" class="tag-chips" style="gap:6px;"></div>
+            </div>
+
+            <!-- Locked Books (PIN Vault) -->
+            <div class="settings-card" id="settings-locked-books-card">
+              <h2>Locked Books (PIN Vault)</h2>
+              <p class="muted-text">Hide private books behind a 4–6 digit PIN. Locked books stay hidden from History and Activity until unlocked.</p>
+
+              <!-- Step 1: Set PIN if none exists -->
+              <div id="vault-setup" class="pin-form hidden">
+                <input id="vault-setup-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" class="input" placeholder="Create 4–6 digit PIN" />
+                <button id="btn-vault-set-pin" type="button" class="btn btn-primary">Set Vault PIN</button>
+              </div>
+
+              <!-- Step 2: Enter PIN to access Locked Books -->
+              <form id="vault-gate" class="pin-form hidden">
+                <input id="vault-gate-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" class="input" placeholder="Enter PIN to open" autocomplete="off" />
+                <button type="submit" class="btn btn-primary">Open Locked Books</button>
+              </form>
+
+              <!-- Step 3: Unlocked Vault Controls -->
+              <div id="vault-body" class="hidden" style="display:flex;flex-direction:column;gap:12px;margin-top:8px;">
+                <div class="inline-form">
+                  <select id="vault-lock-select" class="input" aria-label="Select a book to lock"></select>
+                  <button id="btn-vault-lock-book" type="button" class="btn btn-secondary">Lock Book</button>
+                </div>
+                <div id="vault-books-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+                <div class="inline-form">
+                  <button id="btn-vault-close" type="button" class="btn btn-ghost btn-sm">Hide Locked Books</button>
+                </div>
+              </div>
+
+              <p id="vault-status-msg" class="muted-text"></p>
+            </div>
+
+            <!-- Deleted Notes (30-Day Trash) -->
+            <div class="settings-card" id="settings-trash-card">
+              <h2>Deleted Notes (30-Day History)</h2>
+              <p class="muted-text">Deleted notes stay recoverable here for 30 days before permanent removal.</p>
+
+              <form id="trash-gate" class="pin-form">
+                <input id="trash-gate-password" type="password" class="input" placeholder="Enter account password" autocomplete="current-password" />
+                <button id="btn-trash-open" type="submit" class="btn btn-primary">Open Deleted Notes</button>
+              </form>
+
+              <div id="trash-body" class="hidden" style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">
+                <div id="trash-notes-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+                <div class="inline-form">
+                  <button id="btn-trash-close" type="button" class="btn btn-ghost btn-sm">Hide Deleted Notes</button>
+                </div>
+              </div>
+
+              <p id="trash-status-msg" class="muted-text"></p>
+            </div>
+
+            <!-- Backup & Restore -->
+            <div class="settings-card">
+              <h2>Backup &amp; Restore</h2>
+              <p class="muted-text">Download all notes or restore from a file previously downloaded by my-notes (<code>.zip</code>, <code>.json</code>, <code>.txt</code>, or <code>.md</code>).</p>
+              <div class="backup-actions">
+                <button id="btn-export-zip" type="button" class="btn btn-secondary">Export .zip</button>
+                <button id="btn-export-json" type="button" class="btn btn-secondary">Export .json</button>
+                <button id="btn-export-txt" type="button" class="btn btn-secondary">Export .txt</button>
+                <button id="btn-export-md" type="button" class="btn btn-secondary">Export .md</button>
+              </div>
+              <div class="import-row">
+                <label class="btn btn-primary file-label">
+                  Restore Backup (.zip, .json, .txt, .md)
+                  <input id="input-import-file" type="file" accept=".zip,.json,.txt,.md,application/zip,application/json,text/plain,text/markdown" hidden />
+                </label>
+                <span id="import-status" class="muted-text"></span>
+              </div>
+            </div>
+
+            <!-- About, Privacy & Feedback -->
+            <div class="settings-card">
+              <h2>About, Privacy &amp; Feedback</h2>
+              <p class="muted-text">Learn about my-notes, review our privacy policy, or reach out with feedback.</p>
+              <div class="inline-form" style="flex-wrap:wrap;gap:8px;">
+                <button id="btn-settings-about" type="button" class="btn btn-secondary btn-sm">About my-notes</button>
+                <button id="btn-settings-privacy" type="button" class="btn btn-secondary btn-sm">Privacy Policy</button>
+                <button type="button" class="btn btn-primary btn-sm btn-feedback-open">✉ Contact / Send Feedback</button>
+              </div>
+            </div>
+
+            <!-- Sign Out (Shown only when signed in) -->
+            <div id="settings-logout-card" class="settings-card hidden">
+              <div class="setting-row" style="flex-wrap:nowrap;gap:12px;">
+                <div style="min-width:0;">
+                  <strong>Session</strong>
+                  <p class="muted-text" style="margin:2px 0 0;">Sign out of your account on this device.</p>
+                </div>
+                <button id="btn-settings-logout" type="button" class="btn btn-danger btn-sm btn-signout-inline">Sign Out</button>
+              </div>
+            </div>
+          </div>
+        </section>
+        <!-- LOCKED BOOK VIEW (PIN-Protected) -->
+        <section id="view-locked-book" class="view" aria-label="Locked Book">
+          <div class="books-layout">
+            <div class="book-card">
+              <div class="entry-meta-row" style="flex-wrap:wrap;gap:10px;">
+                <div>
+                  <h2 id="locked-book-title" style="margin:0;font-size:22px;">🔒 Locked Book</h2>
+                  <p id="locked-book-subtitle" class="muted-text" style="margin:4px 0 0;"></p>
+                </div>
+                <div class="entry-actions-right" style="flex-wrap:wrap;">
+                  <button id="btn-locked-add-page" type="button" class="btn btn-primary btn-sm">+ Add Page</button>
+                  <button id="btn-locked-download" type="button" class="btn btn-secondary btn-sm">Download Book</button>
+                  <button id="btn-locked-unlock" type="button" class="btn btn-ghost btn-sm">Unlock Book</button>
+                  <button id="btn-locked-change-pin" type="button" class="btn btn-ghost btn-sm">Change PIN</button>
+                  <button id="btn-locked-delete" type="button" class="btn btn-ghost btn-sm danger-text">Delete Book</button>
+                  <button id="btn-locked-back" type="button" class="btn btn-ghost btn-sm">Back</button>
+                </div>
+              </div>
+
+              <!-- Inline Security Action Panel (Change PIN via password / Delete Book via PIN) -->
+              <form id="locked-action-form" class="lock-form hidden" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border-subtle);">
+                <p id="locked-action-label" class="muted-text" style="margin:0;"></p>
+                <div class="inline-form" style="flex-wrap:wrap;">
+                  <input id="locked-action-verify" type="password" class="input" placeholder="Password or PIN" autocomplete="off" required />
+                  <input id="locked-action-new-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" class="input hidden" placeholder="New 4–6 digit PIN" autocomplete="off" />
+                  <button id="btn-locked-action-submit" type="submit" class="btn btn-primary btn-sm">Confirm</button>
+                  <button id="btn-locked-action-cancel" type="button" class="btn btn-ghost btn-sm">Cancel</button>
+                </div>
+                <p id="locked-action-msg" class="muted-text" style="margin:0;"></p>
+              </form>
+            </div>
+
+            <div class="book-card">
+              <div id="locked-book-pages" class="book-index-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ISOLATED SHARED PAGE VIEW -->
+        <section id="view-shared" class="view" aria-label="Shared Note Page">
+          <article class="paper-sheet is-view-mode" style="max-width: 820px;">
+            <div class="paper-header">
+              <div class="entry-meta-row">
+                <div id="shared-meta" class="view-mode-meta" style="display:block !important;"></div>
+                <button id="btn-shared-open-app" type="button" class="btn btn-primary btn-sm">Access my-notes →</button>
+              </div>
+              <h2 id="shared-title" class="view-mode-title" style="display:block !important;"></h2>
+            </div>
+            <div id="shared-content" class="entry-editor" style="min-height: 280px;"></div>
+          </article>
+        </section>
+
+        <!-- ABOUT MY-NOTES PAGE -->
+        <section id="view-about" class="view" aria-label="About my-notes">
+          <div class="about-layout">
+            <div class="settings-card info-page-card">
+              <div class="entry-meta-row" style="flex-wrap:nowrap;align-items:center;">
+                <h2 style="margin:0;font-size:24px;">About</h2>
+                <button id="btn-about-back" type="button" class="btn btn-ghost btn-sm">← Back</button>
+              </div>
+              <p class="muted-text" style="line-height:1.65;">
+                <strong>my-notes</strong> is a calm, distraction-free personal workspace for your daily notes, ideas, and full-length books—ready whenever inspiration strikes, online or offline.
+              </p>
+              <ul class="info-points">
+                <li><strong>Write Anywhere, Anytime:</strong> Capture thoughts seamlessly even without an internet connection, and keep everything safely in sync across your desktop, tablet, and phone without losing conflicting edits.</li>
+                <li><strong>Books, Chapters &amp; Parts:</strong> Organize long-form writing into structured Books with ordered Chapters or Parts, quick index navigation, View/Write modes, and easy book downloads.</li>
+                <li><strong>Locked Books:</strong> Keep private books hidden behind a personal PIN—completely out of sight from your normal books list, search, history, and activity until unlocked.</li>
+                <li><strong>30-Day Deleted Notes History:</strong> Accidentally deleted a note? Recover deleted pages within 30 days from your password-protected Deleted Notes history in Settings.</li>
+                <li><strong>Flexible Access &amp; Welcome Tour:</strong> Sign in to your personal account (with an option to stay logged in or sign out automatically when closing your browser), or start in Guest Mode with a quick guided welcome. Guests are reminded to sign up or download their notes before leaving, and upgrading to an account moves all local Guest notes with you.</li>
+                <li><strong>Smart Writing Tools:</strong> Includes a Personal Dictionary, writing Activity Heatmap, Ask AI assistant (English &amp; Hinglish friendly), and one-click shareable page links.</li>
+                <li><strong>Easy Backups:</strong> Export your notes and books anytime or restore from a saved backup whenever you need.</li>
+              </ul>
+              <div class="info-contact-bar">
+                <span class="muted-text">Have feedback, ideas, or need support?</span>
+                <button type="button" class="btn btn-secondary btn-sm btn-feedback-open">✉ Contact / Send Feedback</button>
+              </div>
+            </div>
+            <div class="about-brand-col">
+              <img src="/icons/my-notes%20logo.png" alt="my-notes logo" class="about-logo-img" />
+              <div class="about-brand-title">my-notes</div>
+              <p class="muted-text" style="margin:6px 0 0;font-size:13.5px;">Quiet pages. Private thoughts. · V1</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- PRIVACY POLICY PAGE -->
+        <section id="view-privacy" class="view" aria-label="Privacy Policy">
+          <div class="about-layout">
+            <div class="settings-card info-page-card">
+              <div class="entry-meta-row">
+                <h2 style="margin:0;font-size:24px;">Privacy Policy</h2>
+                <button id="btn-privacy-back" type="button" class="btn btn-ghost btn-sm">← Back</button>
+              </div>
+              <p class="muted-text" style="line-height:1.65;">
+                Your thoughts belong to you. <strong>my-notes</strong> is designed around your privacy and full ownership of your writing:
+              </p>
+              <ul class="info-points">
+                <li><strong>Private Account Access:</strong> Your notes and books are only accessible when signed into your account or using Guest Mode on your own device. Upgrading from Guest Mode to an account transfers and protects your local notes automatically.</li>
+                <li><strong>Session Control:</strong> Choose whether to stay signed in across visits, or leave <em>Stay logged in</em> unchecked to sign out automatically when you close your browser.</li>
+                <li><strong>Protected Writing:</strong> Your synced notes, books, and personal dictionary are kept private and protected for your account alone.</li>
+                <li><strong>Hidden Locked Books:</strong> Books you lock with a PIN remain hidden from normal views, search, history, and activity until you unlock them.</li>
+                <li><strong>Your Choice with Ask AI:</strong> The AI assistant only reads a note when you explicitly choose to ask a question about it.</li>
+                <li><strong>Single-Page Sharing:</strong> Sharing a page link lets others view only that specific page—never your account or other notes.</li>
+                <li><strong>Full Account Control:</strong> Add recovery emails, update your password, recover or permanently erase deleted notes within 30 days, download your data, or disable/delete your account anytime from Settings.</li>
+              </ul>
+              <div class="info-contact-bar">
+                <span class="muted-text">Privacy questions, data requests, or feedback?</span>
+                <button type="button" class="btn btn-secondary btn-sm btn-feedback-open">✉ Contact / Send Feedback</button>
+              </div>
+            </div>
+            <div class="about-brand-col">
+              <img src="/icons/my-notes%20logo.png" alt="my-notes logo" class="about-logo-img" />
+              <div class="about-brand-title">my-notes</div>
+              <p class="muted-text" style="margin:6px 0 0;font-size:13.5px;">Quiet pages. Private thoughts. · V1</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- FRONT / LOGIN PAGE -->
+        <section id="view-login" class="view" aria-label="Welcome and Login">
+          <div class="landing-grid">
+            <div class="landing-hero">
+              <span class="landing-kicker">Your Private Digital Ink</span>
+              <h1 class="landing-title">Write Without Noise.<br />Keep Every Thought Yours.</h1>
+              <p class="landing-subtitle">
+                A calm, transparent space for raw thoughts, late-night chapters, and private books — locked to you, synced silently across every screen, and ready even offline.
+              </p>
+              <div class="landing-pills">
+                <span class="landing-pill">Private &amp; Encrypted</span>
+                <span class="landing-pill">Books &amp; Chapters</span>
+                <span class="landing-pill">Offline Ready</span>
+                <span class="landing-pill">Ask AI</span>
+              </div>
+            </div>
+
+            <div class="landing-auth-wrap">
+              <div class="settings-card landing-auth-card">
+                <div id="auth-tabs-row" class="inline-form" style="gap:6px;">
+                  <button type="button" id="tab-signin" class="btn btn-primary" style="flex:1;">Sign In</button>
+                  <button type="button" id="tab-register" class="btn btn-ghost" style="flex:1;">Create Account</button>
+                </div>
+                <h2 id="auth-heading" style="margin:4px 0 0;font-size:20px;">Welcome Back</h2>
+                <p id="auth-subtitle" class="muted-text">Sign in with your email and password to open your notes &amp; books.</p>
+                <form id="auth-form" class="lock-form">
+                  <input id="auth-name" type="text" class="input hidden" placeholder="Name" autocomplete="name" />
+                  <input id="auth-email" type="email" class="input" placeholder="Email address" autocomplete="email" required />
+                  <input id="auth-recovery-email" type="email" class="input hidden" placeholder="Recovery / Second Email (optional)" autocomplete="email" />
+                  <input id="auth-password" type="password" class="input" placeholder="Password (min 6 chars)" autocomplete="current-password" required />
+                  <input id="auth-confirm-password" type="password" class="input hidden" placeholder="Confirm Password" autocomplete="new-password" />
+                  <label id="auth-stay-wrap" style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-secondary);cursor:pointer;user-select:none;">
+                    <input id="auth-stay-logged" type="checkbox" style="width:15px;height:15px;accent-color:var(--accent);" />
+                    <span>Stay logged in</span>
+                  </label>
+                  <button type="submit" id="btn-auth-submit" class="btn btn-primary" disabled>Sign In</button>
+                  <p id="auth-guest-note" class="muted-text hidden" style="margin:0;font-size:12.5px;">Your local Guest notes and books will be encrypted and synced to your new account.</p>
+                  <button type="button" id="btn-forgot-password" class="btn btn-ghost btn-sm">Forgot Password?</button>
+                  <div style="border-top:1px solid var(--border-subtle);padding-top:10px;margin-top:2px;display:flex;flex-direction:column;gap:6px;">
+                    <button type="button" id="btn-guest-login" class="btn btn-secondary">Continue as Guest</button>
+                  </div>
+                </form>
+                <form id="forgot-form" class="lock-form hidden" style="margin-top:8px;">
+                  <input id="forgot-email" type="email" class="input" placeholder="Enter any of your account emails" required />
+                  <button type="button" id="btn-check-recovery" class="btn btn-secondary">Choose Email for OTP</button>
+                  <select id="forgot-target-select" class="input hidden" aria-label="Choose where to send OTP"></select>
+                  <button type="button" id="btn-send-otp" class="btn btn-secondary hidden">Send 6-Digit OTP</button>
+                  <input id="forgot-otp" type="text" inputmode="numeric" maxlength="6" class="input hidden" placeholder="6-digit OTP" />
+                  <div id="forgot-otp-actions" class="inline-form hidden" style="gap:8px;">
+                    <button type="button" id="btn-verify-otp" class="btn btn-primary" style="flex:1;">Verify OTP</button>
+                    <button type="button" id="btn-resend-otp" class="btn btn-secondary" disabled>Resend OTP (60s)</button>
+                  </div>
+                  <input id="forgot-new-pwd" type="password" class="input hidden" placeholder="New password (6+ chars)" />
+                  <input id="forgot-confirm-pwd" type="password" class="input hidden" placeholder="Confirm new password" />
+                  <button type="submit" id="btn-reset-pwd" class="btn btn-primary hidden">Reset Password &amp; Sign In</button>
+                  <button type="button" id="btn-forgot-back" class="btn btn-ghost btn-sm">Back to Sign In</button>
+                </form>
+                <p id="forgot-info" class="muted-text hidden" style="font-size:12.5px;"></p>
+                <p id="auth-error" class="error-text" aria-live="polite"></p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Mobile Bottom Navigation Bar (< 768px) -->
+    <nav class="mobile-nav mobile-only" aria-label="Mobile Navigation">
+      <button type="button" class="mobile-nav-btn active" data-view="dashboard">
+        <span class="nav-icon" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        </span>
+        <span>Dashboard</span>
+      </button>
+      <button type="button" class="mobile-nav-btn" data-view="books">
+        <span class="nav-icon" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        </span>
+        <span>Books</span>
+      </button>
+      <button type="button" class="mobile-nav-btn" data-view="write">
+        <span class="nav-icon" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        </span>
+        <span>Write</span>
+      </button>
+      <button type="button" class="mobile-nav-btn" data-view="archive">
+        <span class="nav-icon" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        </span>
+        <span>Archive</span>
+      </button>
+      <button type="button" class="mobile-nav-btn" data-view="settings">
+        <span class="nav-icon" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </span>
+        <span>Settings</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Centered Glass Contact & Feedback Modal -->
+  <div id="feedback-modal" class="lock-screen hidden" role="dialog" aria-modal="true" aria-labelledby="feedback-title">
+    <div class="lock-card glass-modal" style="max-width: 460px; text-align: left;">
+      <div class="entry-meta-row">
+        <h2 id="feedback-title" style="margin:0;font-size:18px;">Contact &amp; Send Feedback</h2>
+        <button id="btn-feedback-close" type="button" class="icon-btn" aria-label="Close">✕</button>
+      </div>
+      <form id="feedback-form" class="lock-form" style="margin-top:8px;">
+        <input id="feedback-name" type="text" class="input" placeholder="Your Name" maxlength="100" required />
+        <input id="feedback-email" type="email" class="input" placeholder="Your Email" maxlength="160" required />
+        <textarea id="feedback-message" class="input" rows="4" placeholder="Write your message or feedback…" maxlength="4000" style="resize:vertical;font-family:inherit;" required></textarea>
+        <button id="btn-feedback-submit" type="submit" class="btn btn-primary">Send</button>
+      </form>
+      <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border-subtle);display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <button id="btn-reveal-email" type="button" class="btn btn-ghost btn-sm">Email me</button>
+        <a id="revealed-email" href="mailto:kuja1739@gmail.com?subject=my-notes%20Feedback" class="hidden" style="color:var(--accent);font-size:13.5px;text-decoration:none;font-weight:600;">kuja1739@gmail.com</a>
+      </div>
+      <p id="feedback-status" class="muted-text" aria-live="polite" style="margin:6px 0 0;"></p>
+    </div>
+  </div>
+
+  <!-- Centered Glass Rename Modal -->
+  <div id="rename-modal" class="lock-screen hidden" role="dialog" aria-modal="true" aria-labelledby="rename-modal-title">
+    <div class="lock-card glass-modal" style="max-width: 400px; text-align: left;">
+      <div class="entry-meta-row">
+        <h2 id="rename-modal-title" style="margin:0;font-size:18px;">Rename</h2>
+        <button id="btn-rename-close" type="button" class="icon-btn" aria-label="Close">✕</button>
+      </div>
+      <form id="rename-form" class="lock-form" style="margin-top:6px;">
+        <input id="rename-input" type="text" class="input" placeholder="Enter name" autocomplete="off" required />
+        <div class="inline-form" style="justify-content:flex-end;gap:8px;margin-top:4px;">
+          <button id="btn-rename-cancel" type="button" class="btn btn-ghost btn-sm">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Centered Glass Lock Book PIN Modal -->
+  <div id="lock-book-modal" class="lock-screen hidden" role="dialog" aria-modal="true" aria-labelledby="lock-book-title">
+    <div class="lock-card glass-modal" style="max-width: 400px; text-align: left;">
+      <div class="entry-meta-row">
+        <h2 id="lock-book-title" style="margin:0;font-size:18px;">🔒 Lock Book</h2>
+        <button id="btn-lock-book-close" type="button" class="icon-btn" aria-label="Close">✕</button>
+      </div>
+      <p id="lock-book-desc" class="muted-text" style="margin:0;"></p>
+      <form id="lock-book-form" class="lock-form" style="margin-top:6px;">
+        <input id="lock-book-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" class="input" placeholder="4–6 digit PIN" autocomplete="off" required />
+        <button id="btn-lock-book-submit" type="submit" class="btn btn-primary">Lock Book</button>
+      </form>
+      <p id="lock-book-error" class="error-text" aria-live="polite" style="margin:0;"></p>
+    </div>
+  </div>
+
+  <!-- Centered Glass Guest Logout Modal -->
+  <div id="guest-logout-modal" class="lock-screen hidden" role="dialog" aria-modal="true" aria-labelledby="guest-logout-title">
+    <div class="lock-card glass-modal" style="max-width: 440px; text-align: left;">
+      <div class="entry-meta-row">
+        <h2 id="guest-logout-title" style="margin:0;font-size:18px;">Leaving Guest Mode?</h2>
+        <button id="btn-guest-logout-close" type="button" class="icon-btn" aria-label="Close">✕</button>
+      </div>
+      <p id="guest-logout-desc" class="muted-text" style="margin:8px 0 14px;line-height:1.55;">
+        Enjoying my-notes? Sign up for a free account to encrypt and sync your notes across devices, or download a backup before leaving.
+      </p>
+      <div class="guest-logout-actions">
+        <button id="btn-guest-logout-signup" type="button" class="btn btn-primary">Create Account (Save &amp; Sync)</button>
+        <button id="btn-guest-logout-download" type="button" class="btn btn-secondary hidden">Download My Notes (.zip)</button>
+        <button id="btn-guest-logout-leave" type="button" class="btn btn-ghost">Leave Guest Mode</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Centered Glass Ask AI Modal -->
+  <div id="ask-modal" class="lock-screen hidden" role="dialog" aria-modal="true" aria-labelledby="ask-title">
+    <div class="lock-card glass-modal" style="max-width: 480px; text-align: left;">
+      <div class="entry-meta-row">
+        <h2 id="ask-title" style="margin:0;font-size:18px;">Ask AI</h2>
+        <button id="btn-ask-close" type="button" class="icon-btn" aria-label="Close">✕</button>
+      </div>
+      <form id="ask-form" class="lock-form" autocomplete="off">
+        <input id="ask-prompt" name="notepad_ask_prompt" type="text" class="input" placeholder="Ask anything about this note…" autocomplete="off" data-lpignore="true" required />
+        <button id="btn-ask-submit" type="submit" class="btn btn-primary">Ask</button>
+      </form>
+      <div id="ask-answer" class="muted-text" style="white-space:pre-wrap;max-height:260px;overflow-y:auto;line-height:1.5;"></div>
+    </div>
+  </div>
+
+  <!-- Centered Glass Delete Confirmation Modal -->
+  <div id="confirm-modal" class="lock-screen hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="lock-card glass-modal">
+      <h2 id="confirm-title" style="margin:0;font-size:18px;">Delete Warning</h2>
+      <p id="confirm-message" class="muted-text"></p>
+      <div class="lock-form" style="margin-top:4px;">
+        <button id="btn-confirm-download-delete" type="button" class="btn btn-primary">Download File &amp; Delete</button>
+        <button id="btn-confirm-delete-only" type="button" class="btn btn-secondary danger-text">Delete Without Downloading</button>
+        <button id="btn-confirm-cancel" type="button" class="btn btn-ghost btn-sm">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Centered Glass Disable / Delete Account Modal -->
+  <div id="account-danger-modal" class="lock-screen hidden" role="dialog" aria-modal="true" aria-labelledby="account-danger-title">
+    <div class="lock-card glass-modal">
+      <h2 id="account-danger-title" style="margin:0;font-size:18px;">Confirm Account Action</h2>
+      <p id="account-danger-message" class="muted-text"></p>
+      <button id="btn-danger-download-zip" type="button" class="btn btn-secondary">Download All Data (.zip)</button>
+      <form id="account-danger-form" class="lock-form" style="margin-top:4px;">
+        <input id="account-danger-password" type="password" class="input" placeholder="Enter your password to confirm" required />
+        <button id="btn-danger-confirm" type="submit" class="btn btn-primary danger-text">Confirm</button>
+        <button id="btn-danger-cancel" type="button" class="btn btn-ghost btn-sm">Cancel</button>
+      </form>
+      <p id="account-danger-error" class="error-text" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

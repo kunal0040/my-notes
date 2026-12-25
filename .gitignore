@@ -1,0 +1,20 @@
+# Local secrets & environment files (NEVER upload to GitHub)
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.env
+.env.*
+
+# Cloudflare Wrangler & local state/cache
+.wrangler/
+node_modules/
+dist/
+
+# Editor, OS & temp files
+.cursor/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
+*.tmp

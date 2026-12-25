@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://my-notes-a4x.pages.dev/sitemap.xml
