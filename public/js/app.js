@@ -251,6 +251,7 @@ const el = {
   btnShowDictionary: document.getElementById("btn-show-dictionary"),
   dictionaryModal: document.getElementById("dictionary-modal"),
   btnExportDictionary: document.getElementById("btn-export-dictionary"),
+  btnClearDictionary: document.getElementById("btn-clear-dictionary"),
   btnDictModalClose: document.getElementById("btn-dict-modal-close"),
   // Secret Locker
   btnOpenLocker: document.getElementById("btn-open-locker"),
@@ -672,7 +673,7 @@ function updateEditingHeaderState() {
 }
 
 // --- View Switching ---
-function switchView(name, { updateUrl = true } = {}) {
+function switchView(name, { updateUrl = true, suppressBackToNote = false } = {}) {
   const prevActive =
     Object.entries(el.views).find(([, section]) => section.classList.contains("active"))?.[0] || null;
   if (name === "locker" && !vaultUnlocked) {
@@ -681,7 +682,9 @@ function switchView(name, { updateUrl = true } = {}) {
   const willBeLockerMode =
     name === "locker" || (isLockerMode && (name === "settings" || name === "write"));
 
-  if (
+  if (suppressBackToNote) {
+    openedFromNotePage = false;
+  } else if (
     prevActive === "write" &&
     (willBeLockerMode
       ? (name === "settings" || name === "locker")
@@ -1720,6 +1723,12 @@ document.addEventListener("click", (e) => {
   }
 });
 
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && activeKebabMenu) {
+    closeKebabMenu();
+  }
+});
+
 function openItemMenu(anchorBtn, { onAddPage, onPin, pinLabel, onRename, onLock, lockLabel, onDownload, onExportMd, onDelete }) {
   closeKebabMenu();
   const rect = anchorBtn.getBoundingClientRect();
@@ -1748,8 +1757,9 @@ function openItemMenu(anchorBtn, { onAddPage, onPin, pinLabel, onRename, onLock,
   }
   document.body.appendChild(menu);
 
+  const bottomPad = window.innerWidth < 768 ? 72 : 10;
   const left = Math.min(window.innerWidth - 156, Math.max(8, rect.right - 144));
-  const top = Math.min(window.innerHeight - menu.offsetHeight - 10, rect.bottom + 4);
+  const top = Math.min(window.innerHeight - menu.offsetHeight - bottomPad, rect.bottom + 4);
   menu.style.left = `${left}px`;
   menu.style.top = `${Math.max(8, top)}px`;
 
@@ -2556,7 +2566,7 @@ async function lockBookById(bookId) {
     if (visible.length > 0) loadEntryIntoEditor(visible[0], { mode: "view" });
     else loadEntryIntoEditor(createBlankEntry(), { mode: "write" });
     if (el.views.write.classList.contains("active")) {
-      switchView("dashboard");
+      switchView("dashboard", { suppressBackToNote: true });
     }
   }
   if (syncEngine) {
@@ -2583,7 +2593,7 @@ async function lockEntryById(entryId) {
     if (visible.length > 0) loadEntryIntoEditor(visible[0], { mode: "view" });
     else loadEntryIntoEditor(createBlankEntry(), { mode: "write" });
     if (el.views.write.classList.contains("active")) {
-      switchView("dashboard");
+      switchView("dashboard", { suppressBackToNote: true });
     }
   }
   if (syncEngine) {
@@ -4357,6 +4367,20 @@ function wireEvents() {
   el.dictionaryModal?.addEventListener("click", (e) => {
     if (e.target === el.dictionaryModal) el.dictionaryModal.classList.add("hidden");
   });
+  el.btnClearDictionary?.addEventListener("click", async () => {
+    if (dictionaryWords.length === 0) {
+      showToast("Dictionary is already empty.");
+      return;
+    }
+    const uid = getActiveUserId();
+    for (const item of [...dictionaryWords]) {
+      await softDeleteDictionaryWord(item.id, uid);
+    }
+    await refreshDataFromDB();
+    if (syncEngine) syncEngine.scheduleRealtimeSync();
+    showToast("Dictionary cleared.");
+  });
+
   el.btnExportDictionary?.addEventListener("click", () => {
     if (dictionaryWords.length === 0) {
       showToast("Dictionary is empty.");
@@ -4389,7 +4413,7 @@ function wireEvents() {
       if (visible.length > 0) loadEntryIntoEditor(visible[0], { mode: "view" });
       else loadEntryIntoEditor(createBlankEntry(), { mode: "write" });
     }
-    switchView("dashboard");
+    switchView("dashboard", { suppressBackToNote: true });
     showToast("Locker locked.");
   };
 

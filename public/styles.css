@@ -2107,19 +2107,36 @@ body.fullscreen-mode .paper-sheet {
   }
 
   .paper-header .entry-meta-row {
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
   }
 
   .paper-header .entry-meta-row > .date-picker,
   .paper-header .entry-meta-row > .view-mode-meta {
+    order: 1;
+    flex: 1 1 calc(100% - 48px);
     min-width: 0;
-    flex: 1;
+    max-width: none;
+    line-height: 1.35;
+  }
+
+  .paper-header .entry-actions-right {
+    display: contents;
+  }
+
+  .paper-header #btn-note-mobile-menu {
+    order: 2;
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+
+  .paper-header .entry-actions-right > button:not(#btn-note-mobile-menu) {
+    order: 3;
   }
 
   .entry-actions-right {
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     justify-content: flex-end;
     flex-shrink: 0;
   }
