@@ -1917,15 +1917,24 @@ function renderManageNotesView() {
           <h3 style="margin:0;font-size:15.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${pinBadge}${escapeHtml(formatEntryDisplayTitle(note))}</h3>
           <p class="muted-text" style="margin:2px 0 0;font-size:11.5px;">${formatDisplayDate(note.entry_date)}</p>
         </div>
-        <div class="entry-actions-right" style="flex-shrink:0;">
-          <button type="button" class="btn btn-primary btn-sm manage-note-open-btn desktop-only">Open</button>
-          <button type="button" class="btn btn-ghost btn-sm pin-note-btn desktop-only">${note.is_pinned ? "Unpin" : "Pin"}</button>
-          <button type="button" class="btn btn-ghost btn-sm rename-note-btn desktop-only">Rename</button>
-          <button type="button" class="btn btn-ghost btn-sm lock-note-btn desktop-only">Lock</button>
-          <button type="button" class="btn btn-ghost btn-sm dl-note-btn desktop-only">Download</button>
-          <button type="button" class="btn btn-ghost btn-sm danger-text del-note-btn desktop-only">Delete</button>
-          <button type="button" class="kebab-btn mobile-only mobile-note-kebab" aria-label="Note options">⋯</button>
+        <div class="entry-actions-right desktop-only" style="gap:6px;flex-shrink:0;">
+          <button type="button" class="icon-symbol-btn pin-note-btn ${note.is_pinned ? "pinned" : ""}" title="${note.is_pinned ? "Unpin Note" : "Pin Note"}" aria-label="${note.is_pinned ? "Unpin Note" : "Pin Note"}">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
+          </button>
+          <button type="button" class="icon-symbol-btn rename-note-btn" title="Rename Note" aria-label="Rename Note">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          </button>
+          <button type="button" class="icon-symbol-btn lock-note-btn" title="Lock Note" aria-label="Lock Note">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </button>
+          <button type="button" class="icon-symbol-btn dl-note-btn" title="Download .md" aria-label="Download .md">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          </button>
+          <button type="button" class="icon-symbol-btn danger-text del-note-btn" title="Delete Note" aria-label="Delete Note">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+          </button>
         </div>
+        <button type="button" class="icon-symbol-btn mobile-only kebab-btn mobile-note-kebab" title="Note options" aria-label="Note options" style="font-size:18px;">⋯</button>
       </div>
       ${preview ? `<p class="muted-text manage-note-preview">${escapeHtml(preview)}</p>` : ""}
     `;
@@ -3300,7 +3309,7 @@ function wireEvents() {
 
   el.btnNewEntry.addEventListener("click", () => handleNewEntry());
   el.btnDashboardTop.addEventListener("click", () => switchView("dashboard"));
-  el.btnBooksTop.addEventListener("click", () => switchView("books"));
+  el.btnBooksTop?.addEventListener("click", () => switchView("books"));
   el.dashBtnNewNote.addEventListener("click", () => handleNewEntry());
   el.dashBtnAddNoteIcon?.addEventListener("click", () => handleNewEntry());
   const openNewBookFromDash = () => {
