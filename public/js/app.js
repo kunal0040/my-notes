@@ -1908,16 +1908,16 @@ function renderManageNotesView() {
 
   for (const note of standalone) {
     const card = document.createElement("div");
-    card.className = "book-card";
+    card.className = "book-card manage-note-card";
     const pinBadge = note.is_pinned ? PIN_ICON_SVG : "";
-    const preview = (note.content_text || "").trim().slice(0, 120);
+    const preview = (note.content_text || "").trim().slice(0, 100);
     card.innerHTML = `
-      <div class="book-card-header">
-        <div style="min-width:0;cursor:pointer;" class="manage-note-open">
-          <h3>${pinBadge}${escapeHtml(formatEntryDisplayTitle(note))}</h3>
-          <p class="muted-text" style="margin:2px 0 0;font-size:12px;">${formatDisplayDate(note.entry_date)}</p>
+      <div class="entry-meta-row" style="gap:10px;">
+        <div style="min-width:0;flex:1;cursor:pointer;" class="manage-note-open">
+          <h3 style="margin:0;font-size:15.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${pinBadge}${escapeHtml(formatEntryDisplayTitle(note))}</h3>
+          <p class="muted-text" style="margin:2px 0 0;font-size:11.5px;">${formatDisplayDate(note.entry_date)}</p>
         </div>
-        <div class="book-card-actions">
+        <div class="entry-actions-right" style="flex-shrink:0;">
           <button type="button" class="btn btn-primary btn-sm manage-note-open-btn desktop-only">Open</button>
           <button type="button" class="btn btn-ghost btn-sm pin-note-btn desktop-only">${note.is_pinned ? "Unpin" : "Pin"}</button>
           <button type="button" class="btn btn-ghost btn-sm rename-note-btn desktop-only">Rename</button>
@@ -1927,7 +1927,7 @@ function renderManageNotesView() {
           <button type="button" class="kebab-btn mobile-only mobile-note-kebab" aria-label="Note options">⋯</button>
         </div>
       </div>
-      ${preview ? `<p class="muted-text" style="margin:6px 0 0;font-size:13px;">${escapeHtml(preview)}${(note.content_text || "").trim().length > 120 ? "…" : ""}</p>` : ""}
+      ${preview ? `<p class="muted-text manage-note-preview">${escapeHtml(preview)}</p>` : ""}
     `;
     const onOpen = async () => {
       const fresh = (await getEntry(note.id)) || note;
