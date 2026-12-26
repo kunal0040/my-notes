@@ -182,6 +182,14 @@ const el = {
   btnCopyLink: document.getElementById("btn-copy-link"),
   btnNoteMobileMenu: document.getElementById("btn-note-mobile-menu"),
   btnVoiceDictate: document.getElementById("btn-voice-dictate"),
+  micPermModal: document.getElementById("mic-permission-modal"),
+  micPermTitle: document.getElementById("mic-perm-title"),
+  micPermDesc: document.getElementById("mic-perm-desc"),
+  micPermDontAskWrap: document.getElementById("mic-perm-dont-ask-wrap"),
+  micPermDontAsk: document.getElementById("mic-perm-dont-ask"),
+  btnMicAllow: document.getElementById("btn-mic-allow"),
+  btnMicCancel: document.getElementById("btn-mic-cancel"),
+  btnMicPermClose: document.getElementById("btn-mic-perm-close"),
   entryTagsList: document.getElementById("entry-tags-list"),
   entryTagInput: document.getElementById("entry-tag-input"),
   btnInsertImage: document.getElementById("btn-insert-image"),
@@ -2871,7 +2879,80 @@ function wireEvents() {
     el.btnVoiceDictate?.classList.remove("is-listening");
   };
 
-  el.btnVoiceDictate?.addEventListener("click", () => {
+  const requestBrowserMicStream = async () => {
+    if (!navigator.mediaDevices?.getUserMedia) return true;
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    stream.getTracks().forEach((t) => t.stop());
+    return true;
+  };
+
+  const showMicPermissionPrompt = ({ blocked = false } = {}) =>
+    new Promise((resolve) => {
+      if (!el.micPermModal) {
+        resolve(false);
+        return;
+      }
+      el.micPermTitle.textContent = blocked ? "Microphone Blocked" : "Allow Microphone Access";
+      el.micPermDesc.textContent = blocked
+        ? "Microphone access is blocked in your browser settings. Click the site settings icon in your address bar, allow Microphone, then click Try Again."
+        : "my-notes uses your microphone for Voice-to-Text dictation directly in your browser. Your audio is never stored.";
+      el.micPermDontAskWrap?.classList.toggle("hidden", blocked);
+      if (el.micPermDontAsk) el.micPermDontAsk.checked = false;
+      el.btnMicAllow.textContent = blocked ? "Try Again" : "Allow Microphone";
+      el.micPermModal.classList.remove("hidden");
+
+      const finish = (accepted) => {
+        el.micPermModal.classList.add("hidden");
+        el.btnMicAllow.onclick = null;
+        el.btnMicCancel.onclick = null;
+        el.btnMicPermClose.onclick = null;
+        resolve(accepted);
+      };
+
+      el.btnMicAllow.onclick = async () => {
+        if (!blocked && el.micPermDontAsk?.checked) {
+          try { localStorage.setItem("notepad_mic_dont_ask", "1"); } catch {}
+        }
+        try {
+          await requestBrowserMicStream();
+          finish(true);
+        } catch {
+          showToast("Please allow microphone access in your browser.");
+          finish(false);
+        }
+      };
+      el.btnMicCancel.onclick = () => finish(false);
+      el.btnMicPermClose.onclick = () => finish(false);
+    });
+
+  const ensureMicPermission = async () => {
+    let state = "prompt";
+    try {
+      if (navigator.permissions?.query) {
+        const status = await navigator.permissions.query({ name: "microphone" });
+        state = status.state;
+      }
+    } catch {
+      state = "prompt";
+    }
+    if (state === "granted") return true;
+    if (state === "denied") {
+      return showMicPermissionPrompt({ blocked: true });
+    }
+    let skipPrompt = false;
+    try { skipPrompt = localStorage.getItem("notepad_mic_dont_ask") === "1"; } catch {}
+    if (skipPrompt) {
+      try {
+        await requestBrowserMicStream();
+        return true;
+      } catch {
+        return showMicPermissionPrompt({ blocked: true });
+      }
+    }
+    return showMicPermissionPrompt({ blocked: false });
+  };
+
+  el.btnVoiceDictate?.addEventListener("click", async () => {
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRec) {
       showToast("Voice-to-text is not supported in this browser.");
@@ -2882,6 +2963,8 @@ function wireEvents() {
       showToast("Voice dictation stopped.");
       return;
     }
+    const allowed = await ensureMicPermission();
+    if (!allowed) return;
     if (el.paperSheet.classList.contains("is-view-mode")) {
       setEditorMode("write");
     }
@@ -2907,7 +2990,7 @@ function wireEvents() {
       };
       voiceRecognition.onerror = (event) => {
         if (event.error === "not-allowed" || event.error === "service-not-allowed") {
-          showToast("Microphone permission denied.");
+          showMicPermissionPrompt({ blocked: true });
         } else if (event.error !== "aborted") {
           showToast("Voice dictation error. Try again.");
         }

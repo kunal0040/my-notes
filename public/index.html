@@ -949,6 +949,27 @@
     </div>
   </div>
 
+  <!-- Centered Glass Microphone Permission Modal -->
+  <div id="mic-permission-modal" class="lock-screen hidden" role="dialog" aria-modal="true" aria-labelledby="mic-perm-title">
+    <div class="lock-card glass-modal" style="max-width: 420px; text-align: left;">
+      <div class="entry-meta-row">
+        <h2 id="mic-perm-title" style="margin:0;font-size:18px;">Allow Microphone Access</h2>
+        <button id="btn-mic-perm-close" type="button" class="icon-btn" aria-label="Close">✕</button>
+      </div>
+      <p id="mic-perm-desc" class="muted-text" style="margin:6px 0 10px;line-height:1.5;">
+        my-notes uses your microphone for Voice-to-Text dictation directly in your browser. Your audio is never stored.
+      </p>
+      <label id="mic-perm-dont-ask-wrap" style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-secondary);cursor:pointer;user-select:none;margin-bottom:8px;">
+        <input id="mic-perm-dont-ask" type="checkbox" style="width:15px;height:15px;accent-color:var(--accent);" />
+        <span>Don't ask again</span>
+      </label>
+      <div class="lock-form" style="margin-top:4px;">
+        <button id="btn-mic-allow" type="button" class="btn btn-primary">Allow Microphone</button>
+        <button id="btn-mic-cancel" type="button" class="btn btn-ghost btn-sm">Not Now</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Centered Glass Disable / Delete Account Modal -->
   <div id="account-danger-modal" class="lock-screen hidden" role="dialog" aria-modal="true" aria-labelledby="account-danger-title">
     <div class="lock-card glass-modal">
