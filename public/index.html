@@ -610,7 +610,6 @@
               <div class="backup-actions">
                 <button id="btn-export-zip" type="button" class="btn btn-secondary">Export .zip</button>
                 <button id="btn-export-json" type="button" class="btn btn-secondary">Export .json</button>
-                <button id="btn-export-txt" type="button" class="btn btn-secondary">Export .txt</button>
                 <button id="btn-export-md" type="button" class="btn btn-secondary">Export .md</button>
               </div>
               <div class="import-row">
@@ -1017,9 +1016,9 @@
       </p>
       <div class="guest-logout-actions">
         <button id="btn-guest-logout-signup" type="button" class="btn btn-primary">Create Account (Save &amp; Sync)</button>
-        <button id="btn-guest-logout-download" type="button" class="btn btn-secondary hidden">Download My Notes (.txt)</button>
+        <button id="btn-guest-logout-download" type="button" class="btn btn-secondary hidden">Download My Notes (.zip)</button>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;">
-          <button id="btn-guest-logout-clear" type="button" class="btn btn-ghost danger-text" style="color:#f87171;flex:1;">Leave &amp; Clear Notes</button>
+          <button id="btn-guest-logout-clear" type="button" class="btn btn-ghost danger-text" style="flex:1;">Leave &amp; Clear Notes</button>
           <button id="btn-guest-logout-leave" type="button" class="btn btn-ghost" style="flex:1;">Leave Guest Mode</button>
         </div>
       </div>
@@ -1082,7 +1081,7 @@
         <h2 id="dict-modal-title" style="margin:0;font-size:18px;">Personal Dictionary</h2>
         <div class="entry-actions-right" style="gap:6px;">
           <button id="btn-export-dictionary" type="button" class="btn btn-secondary btn-sm">Export (.txt)</button>
-          <button id="btn-clear-dictionary" type="button" class="btn btn-ghost btn-sm danger-text" style="color:#f87171;">Clear Dictionary</button>
+          <button id="btn-clear-dictionary" type="button" class="btn btn-ghost btn-sm danger-text">Clear Dictionary</button>
           <button id="btn-dict-modal-close" type="button" class="icon-btn" aria-label="Close">✕</button>
         </div>
       </div>
@@ -1121,6 +1120,8 @@
         <input id="locker-auth-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" class="input" placeholder="4–6 digit passcode" autocomplete="off" />
         <input id="locker-auth-password" type="password" class="input hidden" placeholder="Account password" autocomplete="current-password" />
         <button id="btn-locker-auth-submit" type="submit" class="btn btn-primary">Unlock</button>
+        <button id="btn-locker-forgot-passcode" type="button" class="btn btn-ghost btn-sm hidden">Forgot Locker Passcode?</button>
+        <button id="btn-locker-forgot-create-account" type="button" class="btn btn-primary hidden">Create Account (Reset &amp; Sync)</button>
         <button id="btn-locker-auth-leave" type="button" class="btn btn-ghost btn-sm hidden">Leave</button>
       </form>
       <p id="locker-auth-error" class="error-text" aria-live="polite" style="margin:4px 0 0;"></p>

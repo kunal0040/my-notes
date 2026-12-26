@@ -284,6 +284,8 @@ const el = {
   lockerAuthPin: document.getElementById("locker-auth-pin"),
   lockerAuthPassword: document.getElementById("locker-auth-password"),
   btnLockerAuthSubmit: document.getElementById("btn-locker-auth-submit"),
+  btnLockerForgotPasscode: document.getElementById("btn-locker-forgot-passcode"),
+  btnLockerForgotCreateAccount: document.getElementById("btn-locker-forgot-create-account"),
   btnLockerAuthLeave: document.getElementById("btn-locker-auth-leave"),
   btnLockerAuthClose: document.getElementById("btn-locker-auth-close"),
   lockerAuthError: document.getElementById("locker-auth-error"),
@@ -2460,44 +2462,116 @@ function openLockerAuthModal({
     el.lockerAuthPin.value = "";
     el.lockerAuthPassword.value = "";
 
-    const isConfirmOnly = mode === "confirmUnlock";
-    el.lockerAuthOldPin.classList.toggle("hidden", mode !== "change");
-    el.lockerAuthPin.classList.toggle("hidden", isConfirmOnly);
-    el.lockerAuthPin.placeholder =
-      mode === "set" || mode === "change" ? "New 4–6 digit passcode" : "Enter 4–6 digit passcode";
-    const needsPwd = mode === "unlockAll" && Boolean(getSession());
-    el.lockerAuthPassword.classList.toggle("hidden", !needsPwd);
-    el.btnLockerAuthLeave?.classList.toggle("hidden", !isConfirmOnly);
-    el.btnLockerAuthSubmit.textContent = submitLabel;
+    let curMode = mode;
+    const applyModalMode = (m) => {
+      curMode = m;
+      const isConfirmOnly = m === "confirmUnlock";
+      const isGuestForgot = m === "guestForgot";
+      const isForgotReset = m === "forgotReset";
+      el.lockerAuthError.textContent = "";
+      el.lockerAuthOldPin.classList.toggle("hidden", m !== "change");
+      el.lockerAuthPin.classList.toggle("hidden", isConfirmOnly || isGuestForgot);
+      el.lockerAuthPin.placeholder =
+        m === "set" || m === "change" || isForgotReset
+          ? "New 4–6 digit passcode"
+          : "Enter 4–6 digit passcode";
+      const needsPwd = (m === "unlockAll" || isForgotReset) && Boolean(getSession());
+      el.lockerAuthPassword.classList.toggle("hidden", !needsPwd);
+      el.btnLockerAuthSubmit.classList.toggle("hidden", isGuestForgot);
+      el.btnLockerForgotPasscode?.classList.toggle("hidden", m !== "change" && m !== "verify");
+      el.btnLockerForgotCreateAccount?.classList.toggle("hidden", !isGuestForgot);
+      el.btnLockerAuthLeave?.classList.toggle("hidden", !isConfirmOnly && !isGuestForgot);
+      if (isGuestForgot) {
+        el.lockerAuthTitle.textContent = "Create Account to Reset Passcode";
+        el.lockerAuthDesc.textContent =
+          "Guest passcodes are local to this browser. Create a free account to reset your Locker passcode with your account password and encrypt & sync your notes across devices.";
+      } else if (isForgotReset) {
+        el.lockerAuthTitle.textContent = "Reset Locker Passcode";
+        el.lockerAuthDesc.textContent =
+          "Enter your account password and choose a new 4–6 digit Locker passcode.";
+        el.btnLockerAuthSubmit.textContent = "Reset Passcode";
+      } else {
+        el.lockerAuthTitle.textContent = title;
+        el.lockerAuthDesc.textContent = desc;
+        el.btnLockerAuthSubmit.textContent = submitLabel;
+      }
+    };
+
+    applyModalMode(mode);
     el.lockerAuthModal.classList.remove("hidden");
-    if (isConfirmOnly) {
+    if (curMode === "confirmUnlock") {
       el.btnLockerAuthSubmit.focus();
     } else {
-      (mode === "change" ? el.lockerAuthOldPin : el.lockerAuthPin).focus();
+      (curMode === "change" ? el.lockerAuthOldPin : el.lockerAuthPin).focus();
     }
 
     const finish = (ok) => {
       el.lockerAuthModal.classList.add("hidden");
       el.lockerAuthPin.classList.remove("hidden");
+      el.btnLockerAuthSubmit.classList.remove("hidden");
+      el.btnLockerForgotPasscode?.classList.add("hidden");
+      el.btnLockerForgotCreateAccount?.classList.add("hidden");
       el.btnLockerAuthLeave?.classList.add("hidden");
       el.lockerAuthForm.onsubmit = null;
       el.btnLockerAuthClose.onclick = null;
       if (el.btnLockerAuthLeave) el.btnLockerAuthLeave.onclick = null;
+      if (el.btnLockerForgotPasscode) el.btnLockerForgotPasscode.onclick = null;
+      if (el.btnLockerForgotCreateAccount) el.btnLockerForgotCreateAccount.onclick = null;
       resolve(ok);
     };
 
     el.btnLockerAuthClose.onclick = () => finish(false);
     if (el.btnLockerAuthLeave) el.btnLockerAuthLeave.onclick = () => finish(false);
+    if (el.btnLockerForgotPasscode) {
+      el.btnLockerForgotPasscode.onclick = () => {
+        if (getSession()) {
+          applyModalMode("forgotReset");
+          el.lockerAuthPassword.focus();
+        } else {
+          applyModalMode("guestForgot");
+        }
+      };
+    }
+    if (el.btnLockerForgotCreateAccount) {
+      el.btnLockerForgotCreateAccount.onclick = () => {
+        finish(false);
+        openLoginPage("register");
+      };
+    }
     el.lockerAuthForm.onsubmit = async (e) => {
       e.preventDefault();
-      if (isConfirmOnly) {
+      if (curMode === "confirmUnlock") {
         finish(true);
         return;
       }
       el.lockerAuthError.textContent = "";
       const pin = el.lockerAuthPin.value.trim();
 
-      if (mode === "set") {
+      if (curMode === "forgotReset") {
+        const pwd = el.lockerAuthPassword.value;
+        if (!pwd) {
+          el.lockerAuthError.textContent = "Account password is required.";
+          return;
+        }
+        if (!/^\d{4,6}$/.test(pin)) {
+          el.lockerAuthError.textContent = "New passcode must be 4 to 6 digits.";
+          return;
+        }
+        try {
+          await verifyUserPassword(pwd);
+        } catch (err) {
+          el.lockerAuthError.textContent = err.message || "Incorrect account password.";
+          return;
+        }
+        localStorage.setItem("notepad_pin_hash", await hashPin(pin));
+        clearPinFailures();
+        updateVaultUI();
+        showToast("Locker passcode reset.");
+        finish(true);
+        return;
+      }
+
+      if (curMode === "set") {
         if (!/^\d{4,6}$/.test(pin)) {
           el.lockerAuthError.textContent = "Passcode must be 4 to 6 digits.";
           return;
@@ -2515,7 +2589,7 @@ function openLockerAuthModal({
       }
 
       const storedHash = getPinHash();
-      const checkPin = mode === "change" ? el.lockerAuthOldPin.value.trim() : pin;
+      const checkPin = curMode === "change" ? el.lockerAuthOldPin.value.trim() : pin;
       if (!(await verifyPin(checkPin, storedHash))) {
         const lockSec = recordPinFailure();
         el.lockerAuthError.textContent =
@@ -2524,7 +2598,7 @@ function openLockerAuthModal({
       }
       clearPinFailures();
 
-      if (mode === "change") {
+      if (curMode === "change") {
         if (!/^\d{4,6}$/.test(pin)) {
           el.lockerAuthError.textContent = "New passcode must be 4 to 6 digits.";
           return;
@@ -2540,7 +2614,7 @@ function openLockerAuthModal({
         localStorage.setItem("notepad_pin_hash", await hashPin(checkPin));
       }
 
-      if (mode === "unlockAll" && needsPwd) {
+      if (curMode === "unlockAll" && Boolean(getSession())) {
         const pwd = el.lockerAuthPassword.value;
         if (!pwd) {
           el.lockerAuthError.textContent = "Account password is required to unlock all.";
@@ -4256,8 +4330,8 @@ function wireEvents() {
     openLoginPage("register");
   });
   el.btnGuestLogoutDownload?.addEventListener("click", async () => {
-    await exportTxt();
-    showToast("Guest notes backup (.txt) downloaded!");
+    await exportAllZip();
+    showToast("Guest notes backup (.zip) downloaded!");
   });
   el.btnGuestLogoutClear?.addEventListener("click", async () => {
     el.guestLogoutModal?.classList.add("hidden");
@@ -4344,7 +4418,7 @@ function wireEvents() {
 
   el.btnDeactivateAccount.addEventListener("click", () => openDangerModal("deactivate"));
   el.btnDeleteAccount.addEventListener("click", () => openDangerModal("delete"));
-  el.btnDangerDownloadZip.addEventListener("click", exportTxt);
+  el.btnDangerDownloadZip.addEventListener("click", exportAllZip);
   el.btnDangerCancel.addEventListener("click", () => el.accountDangerModal.classList.add("hidden"));
 
   el.accountDangerForm.addEventListener("submit", async (e) => {
@@ -4776,14 +4850,14 @@ function wireEvents() {
   });
 
   // Backup & Restore
-  el.btnExportZip.addEventListener("click", exportAllZip);
+  el.btnExportZip.addEventListener("click", () => exportAllZip());
   el.btnGuestClearNotes?.addEventListener("click", () => {
     showDeleteConfirmModal({
       title: "Clear Guest Notes?",
       message: "This will permanently clear all local Guest notes and books from this browser. Download a backup first if you want to keep a copy.",
       downloadLabel: "Download & Clear Notes",
       deleteLabel: "Clear Notes",
-      onDownload: () => exportTxt(),
+      onDownload: () => exportAllZip(),
       onDelete: async () => {
         if (autosaveTimer) clearTimeout(autosaveTimer);
         const uid = getActiveUserId();
@@ -4798,7 +4872,7 @@ function wireEvents() {
     });
   });
   el.btnExportJson.addEventListener("click", exportJson);
-  el.btnExportTxt.addEventListener("click", exportTxt);
+  el.btnExportTxt?.addEventListener("click", exportTxt);
   el.btnExportMd.addEventListener("click", exportMarkdown);
   el.inputImportFile.addEventListener("change", async (e) => {
     const file = e.target.files?.[0];

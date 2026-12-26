@@ -392,7 +392,8 @@ html.is-share-boot #view-shared {
   }
 }
 
-.dash-heatmap-compact {
+.dash-heatmap-compact,
+#view-archive .calendar-heatmap {
   grid-template-columns: repeat(20, 13px);
   gap: 3px;
   width: fit-content;
@@ -400,16 +401,19 @@ html.is-share-boot #view-shared {
   overflow-x: auto;
 }
 
-.dash-heatmap-compact .heatmap-cell {
+.dash-heatmap-compact .heatmap-cell,
+#view-archive .calendar-heatmap .heatmap-cell {
   width: 13px;
   height: 13px;
 }
 
 @media (max-width: 767px) {
-  .dash-heatmap-compact {
+  .dash-heatmap-compact,
+  #view-archive .calendar-heatmap {
     grid-template-columns: repeat(14, 12px);
   }
-  .dash-heatmap-compact .heatmap-cell {
+  .dash-heatmap-compact .heatmap-cell,
+  #view-archive .calendar-heatmap .heatmap-cell {
     width: 12px;
     height: 12px;
   }
@@ -2485,6 +2489,28 @@ body.is-locker-settings #settings-locker-controls-card {
 
 body.is-locker-settings #btn-settings-back-locker {
   display: inline-flex !important;
+}
+
+body.is-locker-settings .btn-back-to-note {
+  display: none !important;
+}
+
+.dash-book-card .entry-meta-row > strong {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dash-book-card .sidebar-entry-date {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+  .locker-container {
+    padding-top: 6px;
+  }
 }
 
 .dash-card-title-group {

@@ -110,7 +110,7 @@ function slugify(str, fallback = "item") {
   return (str || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || fallback;
 }
 
-function appendBookFolderFiles(files, baseDir, book, bookEntries) {
+function appendBookFolderFiles(files, baseDir, book, bookEntries, ext = "txt") {
   const sorted = [...bookEntries].sort((a, b) => {
     const orderCmp = (a.chapter_order || 0) - (b.chapter_order || 0);
     if (orderCmp !== 0) return orderCmp;
@@ -120,25 +120,26 @@ function appendBookFolderFiles(files, baseDir, book, bookEntries) {
     typeof book.description === "string" && book.description.startsWith("[[LOCKED]]")
       ? book.description.slice("[[LOCKED]]".length)
       : (book.description || "");
-  const indexLines = [`# ${book.title || "Untitled Book"}`];
+  const isMd = ext === "md";
+  const indexLines = [isMd ? `# ${book.title || "Untitled Book"}` : `${book.title || "Untitled Book"}`];
   if (cleanDesc) indexLines.push("", cleanDesc);
-  indexLines.push("", "## Index");
+  indexLines.push("", isMd ? "## Index" : "Index:");
 
   const chapterFiles = [];
   sorted.forEach((ch, idx) => {
     const num = ch.chapter_order || idx + 1;
     const labelType = ch.chapter_title === "Part" ? "Part" : "Chapter";
     const label = ch.title || `${labelType} ${num}`;
-    const fname = `${String(num).padStart(2, "0")}-${labelType.toLowerCase()}-${num}.md`;
+    const fname = `${String(num).padStart(2, "0")}-${labelType.toLowerCase()}-${num}.${ext}`;
     indexLines.push(`- ${label} (${fname})`);
     chapterFiles.push({
       name: `${baseDir}/${fname}`,
-      content: `# ${label}\n\n${ch.content_text || ""}\n`,
+      content: isMd ? `# ${label}\n\n${ch.content_text || ""}\n` : `${label}\n\n${ch.content_text || ""}\n`,
     });
   });
 
   files.push({
-    name: `${baseDir}/INDEX.md`,
+    name: `${baseDir}/INDEX.${ext}`,
     content: indexLines.join("\n") + "\n",
   });
   files.push(...chapterFiles);
@@ -147,12 +148,12 @@ function appendBookFolderFiles(files, baseDir, book, bookEntries) {
 export function exportBookZip(book, bookEntries) {
   const safeSlug = slugify(book.title, "book");
   const files = [];
-  appendBookFolderFiles(files, safeSlug, book, bookEntries);
+  appendBookFolderFiles(files, safeSlug, book, bookEntries, "txt");
   const zipBlob = buildZipBlob(files);
   downloadFile(`${safeSlug}.zip`, zipBlob, "application/zip");
 }
 
-export async function exportAllZip() {
+export async function exportAllZip({ ext = "txt", filenamePrefix = "my-notes-backup" } = {}) {
   const userId = getActiveUserId();
   const [entries, books] = await Promise.all([
     getAllEntries({ includeDeleted: false, userId }),
@@ -161,6 +162,7 @@ export async function exportAllZip() {
   const isBookLocked = (b) => typeof b.description === "string" && b.description.startsWith("[[LOCKED]]");
   const isEntryLocked = (e) => typeof e.mood === "string" && e.mood.startsWith("[[LOCKED]]");
   const lockedBookIds = new Set(books.filter(isBookLocked).map((b) => b.id));
+  const isMd = ext === "md";
 
   const files = [
     {
@@ -180,8 +182,8 @@ export async function exportAllZip() {
     const safe = slugify(label, "note");
     const folder = isEntryLocked(e) ? "Locker/notes" : "notes";
     files.push({
-      name: `${folder}/${safe}-${e.id.slice(0, 6)}.md`,
-      content: `# ${label}\n\n${e.content_text || ""}\n`,
+      name: `${folder}/${safe}-${e.id.slice(0, 6)}.${ext}`,
+      content: isMd ? `# ${label}\n\n${e.content_text || ""}\n` : `${label}\n\n${e.content_text || ""}\n`,
     });
   }
 
@@ -190,10 +192,10 @@ export async function exportAllZip() {
     const bookPages = entries.filter((e) => e.book_id === b.id);
     const basePrefix = isBookLocked(b) || lockedBookIds.has(b.id) ? "Locker/books" : "books";
     const bookSlug = `${slugify(b.title, "book")}-${b.id.slice(0, 4)}`;
-    appendBookFolderFiles(files, `${basePrefix}/${bookSlug}`, b, bookPages);
+    appendBookFolderFiles(files, `${basePrefix}/${bookSlug}`, b, bookPages, ext);
   }
 
-  downloadFile(`my-notes-backup-${dateStamp()}.zip`, buildZipBlob(files), "application/zip");
+  downloadFile(`${filenamePrefix}-${dateStamp()}.zip`, buildZipBlob(files), "application/zip");
 }
 
 export async function exportLockerZip() {
@@ -226,14 +228,14 @@ export async function exportLockerZip() {
     const label = e.title || "untitled";
     const safe = slugify(label, "note");
     files.push({
-      name: `Locker/notes/${safe}-${e.id.slice(0, 6)}.md`,
-      content: `# ${label}\n\n${e.content_text || ""}\n`,
+      name: `Locker/notes/${safe}-${e.id.slice(0, 6)}.txt`,
+      content: `${label}\n\n${e.content_text || ""}\n`,
     });
   }
   for (const b of lockedBooks) {
     const bookPages = lockedEntries.filter((e) => e.book_id === b.id);
     const bookSlug = `${slugify(b.title, "book")}-${b.id.slice(0, 4)}`;
-    appendBookFolderFiles(files, `Locker/books/${bookSlug}`, b, bookPages);
+    appendBookFolderFiles(files, `Locker/books/${bookSlug}`, b, bookPages, "txt");
   }
   downloadFile(`my-notes-locker-${dateStamp()}.zip`, buildZipBlob(files), "application/zip");
 }
@@ -278,13 +280,17 @@ function formatReadableDate(iso) {
 
 export async function exportJson() {
   const userId = getActiveUserId();
-  const entries = await getAllEntries({ includeDeleted: false, userId });
+  const [entries, books] = await Promise.all([
+    getAllEntries({ includeDeleted: false, userId }),
+    getAllBooks({ includeDeleted: false, userId }),
+  ]);
   entries.sort((a, b) => (b.entry_date || "").localeCompare(a.entry_date || ""));
   const payload = {
     app: "my-notes",
     exported_at: new Date().toISOString(),
     count: entries.length,
     entries,
+    books,
   };
   downloadFile(`my-notes-backup-${dateStamp()}.json`, JSON.stringify(payload, null, 2), "application/json");
 }
@@ -307,17 +313,7 @@ export async function exportTxt() {
 }
 
 export async function exportMarkdown() {
-  const userId = getActiveUserId();
-  const entries = await getAllEntries({ includeDeleted: false, userId });
-  entries.sort((a, b) => (b.entry_date || "").localeCompare(a.entry_date || ""));
-  const blocks = entries.map((e) => {
-    const title = e.title ? `# ${e.title}` : `# Untitled (${formatReadableDate(e.entry_date)})`;
-    const meta = [`**Date:** ${formatReadableDate(e.entry_date)}`];
-    if (e.mood) meta.push(`**Mood:** ${e.mood}`);
-    if (Array.isArray(e.tags) && e.tags.length > 0) meta.push(`**Tags:** ${e.tags.map((t) => `\`${t}\``).join(" ")}`);
-    return `${title}\n\n${meta.join(" · ")}\n\n${e.content_text || ""}`;
-  });
-  downloadFile(`my-notes-${dateStamp()}.md`, blocks.join("\n\n---\n\n") + "\n", "text/markdown;charset=utf-8");
+  await exportAllZip({ ext: "md", filenamePrefix: "my-notes-markdown" });
 }
 
 function escapeHtml(str) {
@@ -443,7 +439,7 @@ export async function importBackupFile(file) {
       for (const f of zipFiles) {
         if (f.name.endsWith(".md") && !f.name.endsWith("INDEX.md")) {
           incoming.push(...parseMdBackup(f.content));
-        } else if (f.name.endsWith(".txt")) {
+        } else if (f.name.endsWith(".txt") && !f.name.endsWith("INDEX.txt")) {
           incoming.push(...parseTxtBackup(f.content));
         }
       }
