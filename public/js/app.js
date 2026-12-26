@@ -178,7 +178,10 @@ const el = {
   btnAddNextPageBottom: document.getElementById("btn-add-next-page-bottom"),
   btnWriteModeBottom: document.getElementById("btn-write-mode-bottom"),
   btnSaveNowBottom: document.getElementById("btn-save-now-bottom"),
+  btnCopyContent: document.getElementById("btn-copy-content"),
   btnCopyLink: document.getElementById("btn-copy-link"),
+  btnNoteMobileMenu: document.getElementById("btn-note-mobile-menu"),
+  btnVoiceDictate: document.getElementById("btn-voice-dictate"),
   entryTagsList: document.getElementById("entry-tags-list"),
   entryTagInput: document.getElementById("entry-tag-input"),
   btnInsertImage: document.getElementById("btn-insert-image"),
@@ -654,9 +657,32 @@ function switchView(name, { updateUrl = true } = {}) {
     url.searchParams.delete("r");
     window.history.replaceState({}, "", url.toString());
   }
-  if (name === "dashboard") renderDashboard();
+  if (name === "dashboard") {
+    renderDashboardSkeleton();
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        if (el.views.dashboard.classList.contains("active")) {
+          renderDashboard();
+        }
+      });
+    });
+  }
   if (name === "books") renderBooksView();
   if (name === "lockedBook") renderLockedBookView();
+}
+
+function renderDashboardSkeleton() {
+  const cardSkeleton = `
+    <div class="skeleton-card">
+      <div class="skeleton-line w-60"></div>
+      <div class="skeleton-line w-40"></div>
+    </div>
+  `;
+  if (el.dashBooksList) el.dashBooksList.innerHTML = cardSkeleton + cardSkeleton;
+  if (el.dashRecentList) el.dashRecentList.innerHTML = cardSkeleton + cardSkeleton;
+  if (el.dashHeatmap && el.dashHeatmap.children.length === 0) {
+    el.dashHeatmap.innerHTML = `<div class="skeleton-line skeleton-heatmap" style="width:100%;"></div>`;
+  }
 }
 
 function renderDashboard() {
@@ -2714,8 +2740,49 @@ function wireEvents() {
   el.btnSaveNow.addEventListener("click", saveAndSwitchToView);
   el.btnSaveNowBottom.addEventListener("click", saveAndSwitchToView);
 
+  let copyContentTimer = null;
+  const copyNoteContent = async () => {
+    if (!currentEntry) return;
+    const isView = el.paperSheet.classList.contains("is-view-mode");
+    const rawTitle = isView ? (currentEntry.title || "").trim() : el.entryTitle.value.trim();
+    const rawText = isView
+      ? (currentEntry.content_text || "").trim()
+      : ((el.entryEditor.innerText || "").replace(/\u00a0/g, " ").trim());
+    const textToCopy = rawTitle && rawTitle !== "Untitled"
+      ? (rawText ? `${rawTitle}\n\n${rawText}` : rawTitle)
+      : rawText;
+    if (!textToCopy) {
+      showToast("Note is empty");
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(textToCopy);
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = textToCopy;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+    }
+    if (el.btnCopyContent) {
+      const label = el.btnCopyContent.querySelector(".copy-link-label");
+      el.btnCopyContent.classList.add("is-copied");
+      if (label) label.classList.remove("hidden");
+      if (copyContentTimer) clearTimeout(copyContentTimer);
+      copyContentTimer = setTimeout(() => {
+        el.btnCopyContent.classList.remove("is-copied");
+        if (label) label.classList.add("hidden");
+      }, 2000);
+    }
+    showToast("Note copied!");
+  };
+  el.btnCopyContent?.addEventListener("click", copyNoteContent);
+
   let copyFeedbackTimer = null;
-  el.btnCopyLink?.addEventListener("click", async () => {
+  const shareNoteLink = async () => {
     if (!currentEntry) return;
     const book = currentEntry.book_id ? books.find((b) => b.id === currentEntry.book_id) : null;
     const isView = el.paperSheet.classList.contains("is-view-mode");
@@ -2750,7 +2817,114 @@ function wireEvents() {
       el.btnCopyLink.classList.remove("is-copied");
       if (label) label.classList.add("hidden");
     }, 2000);
-    showToast("Page link copied!");
+    showToast("Share link copied!");
+  };
+  el.btnCopyLink?.addEventListener("click", shareNoteLink);
+
+  el.btnNoteMobileMenu?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    closeKebabMenu();
+    const rect = el.btnNoteMobileMenu.getBoundingClientRect();
+    const menu = document.createElement("div");
+    menu.className = "kebab-menu";
+    const items = [
+      { label: "Copy", fn: copyNoteContent },
+      { label: "Share", fn: shareNoteLink },
+      {
+        label: "Ask AI",
+        fn: () => {
+          el.askAnswer.textContent = "";
+          el.askModal.classList.remove("hidden");
+          el.askPrompt.focus();
+        },
+      },
+      { label: "Delete", fn: () => handleDeleteEntry(), danger: true },
+    ];
+    for (const item of items) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = item.label;
+      if (item.danger) btn.className = "danger-text";
+      btn.addEventListener("click", () => {
+        closeKebabMenu();
+        item.fn();
+      });
+      menu.appendChild(btn);
+    }
+    document.body.appendChild(menu);
+    const left = Math.min(window.innerWidth - 156, Math.max(8, rect.right - 144));
+    const top = Math.min(window.innerHeight - menu.offsetHeight - 10, rect.bottom + 4);
+    menu.style.left = `${left}px`;
+    menu.style.top = `${Math.max(8, top)}px`;
+    activeKebabMenu = menu;
+  });
+
+  // Voice-to-Text Dictation (Web Speech API)
+  let voiceRecognition = null;
+  let isVoiceListening = false;
+  const stopVoiceDictation = () => {
+    if (voiceRecognition && isVoiceListening) {
+      try { voiceRecognition.stop(); } catch {}
+    }
+    isVoiceListening = false;
+    el.btnVoiceDictate?.classList.remove("is-listening");
+  };
+
+  el.btnVoiceDictate?.addEventListener("click", () => {
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) {
+      showToast("Voice-to-text is not supported in this browser.");
+      return;
+    }
+    if (isVoiceListening) {
+      stopVoiceDictation();
+      showToast("Voice dictation stopped.");
+      return;
+    }
+    if (el.paperSheet.classList.contains("is-view-mode")) {
+      setEditorMode("write");
+    }
+    if (!voiceRecognition) {
+      voiceRecognition = new SpeechRec();
+      voiceRecognition.continuous = true;
+      voiceRecognition.interimResults = false;
+      voiceRecognition.lang = navigator.language || "en-US";
+      voiceRecognition.onresult = (event) => {
+        let transcript = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          if (event.results[i].isFinal) {
+            transcript += event.results[i][0].transcript;
+          }
+        }
+        const clean = transcript.trim();
+        if (clean) {
+          el.entryEditor.focus();
+          document.execCommand("insertText", false, `${clean} `);
+          editor.computeStats();
+          scheduleAutosave();
+        }
+      };
+      voiceRecognition.onerror = (event) => {
+        if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+          showToast("Microphone permission denied.");
+        } else if (event.error !== "aborted") {
+          showToast("Voice dictation error. Try again.");
+        }
+        stopVoiceDictation();
+      };
+      voiceRecognition.onend = () => {
+        isVoiceListening = false;
+        el.btnVoiceDictate?.classList.remove("is-listening");
+      };
+    }
+    try {
+      voiceRecognition.start();
+      isVoiceListening = true;
+      el.btnVoiceDictate.classList.add("is-listening");
+      showToast("Listening… Speak now.");
+    } catch {
+      stopVoiceDictation();
+    }
   });
 
   // Ask AI (Cloudflare Workers AI)

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>404 — Page Not Found | my-notes</title>
+  <link rel="icon" type="image/png" href="/icons/favicon.png" />
+  <link rel="stylesheet" href="/styles.css" />
+  <style>
+    .not-found-wrap {
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .not-found-card {
+      width: 100%;
+      max-width: 440px;
+      text-align: center;
+      padding: 36px 28px;
+      border-radius: 16px;
+      background: var(--bg-paper);
+      border: 1px solid var(--border-strong);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      animation: viewFadeIn 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .not-found-logo {
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      object-fit: cover;
+      margin-bottom: 14px;
+    }
+    .not-found-code {
+      font-size: 54px;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.04em;
+      color: var(--accent);
+      margin: 0 0 8px;
+    }
+    .not-found-title {
+      font-size: 20px;
+      font-weight: 600;
+      margin: 0 0 8px;
+      color: var(--text-primary);
+    }
+    .not-found-desc {
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin: 0 0 24px;
+      line-height: 1.5;
+    }
+  </style>
+  <script>
+    try {
+      const t = localStorage.getItem("notepad_theme");
+      if (t === "light" || t === "dark") {
+        document.documentElement.setAttribute("data-theme", t);
+      }
+    } catch {}
+  </script>
+</head>
+<body>
+  <main class="not-found-wrap">
+    <section class="not-found-card" aria-labelledby="nf-title">
+      <img src="/icons/my-notes%20logo.png" alt="my-notes logo" class="not-found-logo" />
+      <p class="not-found-code">404</p>
+      <h1 id="nf-title" class="not-found-title">This page doesn’t exist</h1>
+      <p class="not-found-desc">
+        The page you’re looking for may have been moved, or the address might be mistyped. Your private notes are safe back home.
+      </p>
+      <a href="/" class="btn btn-primary" style="text-decoration:none;">Back to my-notes →</a>
+    </section>
+  </main>
+</body>
+</html>

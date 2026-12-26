@@ -223,19 +223,24 @@
                 <div id="view-mode-meta" class="view-mode-meta hidden"></div>
                 <div class="entry-actions-right">
                   <button id="btn-add-next-page" class="btn btn-primary btn-sm hidden" type="button" title="Add next page to this book">+ Add Page</button>
-                  <button id="btn-copy-link" class="icon-btn copy-link-btn" type="button" title="Copy isolated page link" aria-label="Copy page link">
-                    <svg class="copy-link-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                  <button id="btn-copy-content" class="icon-btn copy-link-btn desktop-note-action" type="button" title="Copy note content" aria-label="Copy note content">
+                    <svg class="copy-content-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
                     <span class="copy-link-label hidden">Copied</span>
                   </button>
-                  <button id="btn-ask-ai" class="btn btn-secondary btn-sm" type="button" title="Ask AI about this note">Ask</button>
+                  <button id="btn-copy-link" class="icon-btn copy-link-btn desktop-note-action" type="button" title="Share isolated page link" aria-label="Share page link">
+                    <svg class="copy-link-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                    <span class="copy-link-label hidden">Shared</span>
+                  </button>
+                  <button id="btn-ask-ai" class="btn btn-secondary btn-sm desktop-note-action" type="button" title="Ask AI about this note">Ask</button>
                   <button id="btn-write-mode" class="btn btn-primary btn-sm hidden" type="button" title="Switch to Write mode">Write</button>
                   <button id="btn-save-now" class="btn btn-primary btn-sm" type="button" title="Save &amp; switch to View mode">Save</button>
                   <button id="btn-fullscreen" class="icon-btn desktop-only" type="button" title="Distraction-free fullscreen" aria-label="Toggle fullscreen">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
                   </button>
-                  <button id="btn-delete-entry" class="icon-btn danger-text" type="button" title="Delete this note" aria-label="Delete note">
+                  <button id="btn-delete-entry" class="icon-btn danger-text desktop-note-action" type="button" title="Delete this note" aria-label="Delete note">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
                   </button>
+                  <button id="btn-note-mobile-menu" class="icon-btn mobile-only" type="button" title="More note actions" aria-label="More note actions">⋯</button>
                 </div>
               </div>
 
@@ -285,6 +290,9 @@
                 </button>
                 <button type="button" id="btn-attach-file" class="tb-btn" title="Attach encrypted PDF / file (max 1 MB)" aria-label="Attach PDF or file">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                </button>
+                <button type="button" id="btn-voice-dictate" class="tb-btn" title="Voice to Text" aria-label="Voice to Text">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
                 </button>
                 <input id="input-insert-image" type="file" accept="image/*" hidden />
                 <input id="input-attach-file" type="file" accept=".pdf,application/pdf,image/*,.txt,.md,.doc,.docx" hidden />

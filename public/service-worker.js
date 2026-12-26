@@ -1,4 +1,4 @@
-const CACHE_NAME = "my-notes-shell-v24";
+const CACHE_NAME = "my-notes-shell-v25";
 const APP_SHELL_ASSETS = [
   "/",
   "/styles.css",
