@@ -392,6 +392,12 @@ html.is-share-boot #view-shared {
   }
 }
 
+#dash-activity-card,
+#archive-activity-card {
+  width: fit-content;
+  max-width: 100%;
+}
+
 .dash-heatmap-compact,
 #view-archive .calendar-heatmap {
   grid-template-columns: repeat(20, 13px);
