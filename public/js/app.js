@@ -143,15 +143,12 @@ const el = {
   totalEntriesBadge: document.getElementById("total-entries-badge"),
   calendarHeatmap: document.getElementById("calendar-heatmap"),
   btnSidebarRecentSearch: document.getElementById("btn-sidebar-recent-search"),
+  btnSidebarNotes: document.getElementById("btn-sidebar-notes"),
   sidebarRecentSearch: document.getElementById("sidebar-recent-search"),
   recentNotesList: document.getElementById("recent-notes-list"),
-  mobileHeatmap: document.getElementById("mobile-heatmap"),
-  btnMobileBooksSearch: document.getElementById("btn-mobile-books-search"),
-  mobileBooksSearch: document.getElementById("mobile-books-search"),
-  mobileBooksTree: document.getElementById("mobile-books-tree"),
-  btnMobileRecentSearch: document.getElementById("btn-mobile-recent-search"),
-  mobileRecentSearch: document.getElementById("mobile-recent-search"),
-  mobileRecentList: document.getElementById("mobile-recent-list"),
+  manageNotesSearch: document.getElementById("manage-notes-search"),
+  manageNotesContainer: document.getElementById("manage-notes-container"),
+  btnManageNotesNew: document.getElementById("btn-manage-notes-new"),
 
   // Editor
   paperSheet: document.getElementById("paper-sheet"),
@@ -767,6 +764,7 @@ function switchView(name, { updateUrl = true, suppressBackToNote = false } = {})
     });
   }
   if (name === "books") renderBooksView();
+  if (name === "archive") renderManageNotesView();
   if (name === "locker") renderLockerView();
   if (name === "lockedBook") renderLockedBookView();
 }
@@ -1666,15 +1664,13 @@ async function refreshDataFromDB() {
   }
   populateBookSelect();
   renderBooksTree(el.sidebarBooksList, el.sidebarBooksSearch?.value || "");
-  renderBooksTree(el.mobileBooksTree, el.mobileBooksSearch?.value || "");
   renderDictionaryList();
   renderHeatmap(el.calendarHeatmap);
-  renderHeatmap(el.mobileHeatmap);
   renderHeatmap(el.dashHeatmap);
   renderRecentNotes(el.recentNotesList, el.sidebarRecentSearch?.value || "");
-  renderRecentNotes(el.mobileRecentList, el.mobileRecentSearch?.value || "");
   renderDashboard();
   if (el.views.books.classList.contains("active")) renderBooksView();
+  if (el.views.archive.classList.contains("active")) renderManageNotesView();
   if (el.views.settings.classList.contains("active")) {
     updateVaultUI();
     if (trashUnlocked) renderTrashNotes();
@@ -1891,6 +1887,97 @@ function renderBooksTree(container, query = "") {
   }
   if (q && renderedCount === 0) {
     container.innerHTML = `<p class="muted-text" style="font-size:12px;">No matching books or pages.</p>`;
+  }
+}
+
+function renderManageNotesView() {
+  if (!el.manageNotesContainer) return;
+  el.manageNotesContainer.innerHTML = "";
+  const q = (el.manageNotesSearch?.value || "").trim().toLowerCase();
+  const standalone = getVisibleEntries().filter((e) => {
+    if (e.book_id) return false;
+    if (!q) return true;
+    const hay = `${formatEntryDisplayTitle(e)} ${e.title || ""} ${e.content_text || ""} ${(e.tags || []).map((t) => `#${String(t).replace(/^#/, "")}`).join(" ")}`.toLowerCase();
+    return hay.includes(q);
+  });
+
+  if (standalone.length === 0) {
+    el.manageNotesContainer.innerHTML = `<div class="book-card"><p class="muted-text">${q ? "No matching notes." : "No standalone notes yet. Click + New Note to write one."}</p></div>`;
+    return;
+  }
+
+  for (const note of standalone) {
+    const card = document.createElement("div");
+    card.className = "book-card";
+    const pinBadge = note.is_pinned ? PIN_ICON_SVG : "";
+    const preview = (note.content_text || "").trim().slice(0, 120);
+    card.innerHTML = `
+      <div class="book-card-header">
+        <div style="min-width:0;cursor:pointer;" class="manage-note-open">
+          <h3>${pinBadge}${escapeHtml(formatEntryDisplayTitle(note))}</h3>
+          <p class="muted-text" style="margin:2px 0 0;font-size:12px;">${formatDisplayDate(note.entry_date)}</p>
+        </div>
+        <div class="book-card-actions">
+          <button type="button" class="btn btn-primary btn-sm manage-note-open-btn desktop-only">Open</button>
+          <button type="button" class="btn btn-ghost btn-sm pin-note-btn desktop-only">${note.is_pinned ? "Unpin" : "Pin"}</button>
+          <button type="button" class="btn btn-ghost btn-sm rename-note-btn desktop-only">Rename</button>
+          <button type="button" class="btn btn-ghost btn-sm lock-note-btn desktop-only">Lock</button>
+          <button type="button" class="btn btn-ghost btn-sm dl-note-btn desktop-only">Download</button>
+          <button type="button" class="btn btn-ghost btn-sm danger-text del-note-btn desktop-only">Delete</button>
+          <button type="button" class="kebab-btn mobile-only mobile-note-kebab" aria-label="Note options">⋯</button>
+        </div>
+      </div>
+      ${preview ? `<p class="muted-text" style="margin:6px 0 0;font-size:13px;">${escapeHtml(preview)}${(note.content_text || "").trim().length > 120 ? "…" : ""}</p>` : ""}
+    `;
+    const onOpen = async () => {
+      const fresh = (await getEntry(note.id)) || note;
+      loadEntryIntoEditor(fresh, { mode: "view" });
+      switchView("write");
+    };
+    const onPin = async () => {
+      const fresh = (await getEntry(note.id)) || note;
+      await saveEntry({ ...fresh, is_pinned: !fresh.is_pinned }, getActiveUserId());
+      await refreshDataFromDB();
+      renderManageNotesView();
+      if (syncEngine) syncEngine.scheduleRealtimeSync();
+    };
+    const onRename = async () => {
+      const fresh = (await getEntry(note.id)) || note;
+      const nextTitle = await openRenameModal({ title: "Rename Note", value: fresh.title || "", placeholder: "Enter note name" });
+      if (nextTitle === null || !nextTitle.trim()) return;
+      await saveEntry({ ...fresh, title: nextTitle.trim() }, getActiveUserId());
+      await refreshDataFromDB();
+      renderManageNotesView();
+      if (syncEngine) syncEngine.scheduleRealtimeSync();
+    };
+    const onLock = () => lockEntryById(note.id);
+    const onDownload = async () => {
+      const fresh = (await getEntry(note.id)) || note;
+      downloadSingleEntryMd(fresh);
+    };
+    const onDelete = () => handleDeleteEntry(note.id);
+
+    card.querySelector(".manage-note-open")?.addEventListener("click", onOpen);
+    card.querySelector(".manage-note-open-btn")?.addEventListener("click", onOpen);
+    card.querySelector(".pin-note-btn")?.addEventListener("click", onPin);
+    card.querySelector(".rename-note-btn")?.addEventListener("click", onRename);
+    card.querySelector(".lock-note-btn")?.addEventListener("click", onLock);
+    card.querySelector(".dl-note-btn")?.addEventListener("click", onDownload);
+    card.querySelector(".del-note-btn")?.addEventListener("click", onDelete);
+    const mobileKebab = card.querySelector(".mobile-note-kebab");
+    mobileKebab?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      openItemMenu(mobileKebab, {
+        onPin,
+        pinLabel: note.is_pinned ? "Unpin" : "Pin",
+        onRename,
+        onLock,
+        lockLabel: "Lock Note",
+        onDownload,
+        onDelete,
+      });
+    });
+    el.manageNotesContainer.appendChild(card);
   }
 }
 
@@ -3225,25 +3312,10 @@ function wireEvents() {
   el.dashBtnSettings.addEventListener("click", () => switchView("settings"));
   el.dashBtnAllBooks.addEventListener("click", () => switchView("books"));
   el.dashBtnAllLookup.addEventListener("click", () => switchView("archive"));
-  const openActivityHeatmap = (e) => {
-    if (e.target.closest?.(".heatmap-cell")) return;
-    if (window.innerWidth >= 768) {
-      el.sidebar.classList.remove("collapsed");
-      const details = el.calendarHeatmap?.closest("details");
-      if (details) {
-        details.open = true;
-        details.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      }
-    } else {
-      switchView("archive");
-    }
-  };
-  el.dashActivityCard?.addEventListener("click", openActivityHeatmap);
-  el.dashBtnActivity?.addEventListener("click", (e) => {
-    e.stopPropagation();
-    openActivityHeatmap(e);
-  });
   el.btnSidebarBooks.addEventListener("click", () => switchView("books"));
+  el.btnSidebarNotes?.addEventListener("click", () => switchView("archive"));
+  el.btnManageNotesNew?.addEventListener("click", () => handleNewEntry());
+  el.manageNotesSearch?.addEventListener("input", renderManageNotesView);
   el.btnSettingsTop.addEventListener("click", () => switchView("settings"));
 
   for (const btn of el.mobileNavBtns) {
@@ -3926,8 +3998,6 @@ function wireEvents() {
 
   wireSectionSearch(el.btnSidebarBooksSearch, el.sidebarBooksSearch, (q) => renderBooksTree(el.sidebarBooksList, q));
   wireSectionSearch(el.btnSidebarRecentSearch, el.sidebarRecentSearch, (q) => renderRecentNotes(el.recentNotesList, q));
-  wireSectionSearch(el.btnMobileBooksSearch, el.mobileBooksSearch, (q) => renderBooksTree(el.mobileBooksTree, q));
-  wireSectionSearch(el.btnMobileRecentSearch, el.mobileRecentSearch, (q) => renderRecentNotes(el.mobileRecentList, q));
 
   // Account & Login Page
   let authMode = "signin";

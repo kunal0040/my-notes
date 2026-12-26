@@ -392,36 +392,31 @@ html.is-share-boot #view-shared {
   }
 }
 
-#dash-activity-card,
-#archive-activity-card {
-  width: fit-content;
-  max-width: 100%;
-}
-
-.dash-heatmap-compact,
-#view-archive .calendar-heatmap {
-  grid-template-columns: repeat(20, 13px);
+.dash-heatmap-compact {
+  grid-template-columns: repeat(14, 14px);
   gap: 3px;
   width: fit-content;
   max-width: 100%;
-  overflow-x: auto;
 }
 
-.dash-heatmap-compact .heatmap-cell,
-#view-archive .calendar-heatmap .heatmap-cell {
-  width: 13px;
-  height: 13px;
+.dash-heatmap-compact .heatmap-cell {
+  width: 14px;
+  height: 14px;
 }
 
 @media (max-width: 767px) {
-  .dash-heatmap-compact,
-  #view-archive .calendar-heatmap {
-    grid-template-columns: repeat(14, 12px);
+  #dash-activity-card {
+    width: 100% !important;
   }
-  .dash-heatmap-compact .heatmap-cell,
-  #view-archive .calendar-heatmap .heatmap-cell {
-    width: 12px;
-    height: 12px;
+  .dash-heatmap-compact {
+    grid-template-columns: repeat(14, 1fr);
+    width: 100%;
+    gap: 4px;
+  }
+  .dash-heatmap-compact .heatmap-cell {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
   }
 }
 
@@ -456,9 +451,27 @@ html.is-share-boot #view-shared {
 
 .dashboard-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px;
   align-items: start;
+}
+
+.dashboard-grid .settings-card {
+  padding: 14px;
+}
+
+.dashboard-grid .settings-card h2 {
+  font-size: 16px;
+}
+
+.dashboard-grid .btn-sm {
+  padding: 4px 8px;
+  font-size: 12px;
+}
+
+#dash-activity-card {
+  width: fit-content;
+  max-width: 100%;
 }
 
 .dash-book-card {
