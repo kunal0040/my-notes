@@ -203,6 +203,7 @@ const el = {
   settingsAccountCard: document.getElementById("settings-account-card"),
   guestAccountCard: document.getElementById("guest-account-card"),
   btnGuestCreateAccount: document.getElementById("btn-guest-create-account"),
+  btnGuestClearNotes: document.getElementById("btn-guest-clear-notes"),
   accountStatusText: document.getElementById("account-status-text"),
   accountDangerZone: document.getElementById("account-danger-zone"),
   btnDeactivateAccount: document.getElementById("btn-deactivate-account"),
@@ -549,7 +550,7 @@ function updateAccountUI() {
     el.profileRecoveryEmail2.value = rec2;
     el.changePasswordWrap.classList.remove("hidden");
   } else if (guest) {
-    el.btnDashboardTop.classList.add("hidden");
+    el.btnDashboardTop.classList.remove("hidden");
     el.btnAccountTop.classList.remove("hidden");
     el.btnAccountTop.textContent = "Guest";
     el.btnLogoutTop.classList.remove("hidden");
@@ -1459,13 +1460,17 @@ function downloadSingleEntryMd(entry) {
   URL.revokeObjectURL(url);
 }
 
-function showDeleteConfirmModal({ title, message, onDownload, onDelete }) {
+function showDeleteConfirmModal({ title, message, downloadLabel, deleteLabel, onDownload, onDelete }) {
   el.confirmTitle.textContent = title;
   el.confirmMessage.textContent = message;
+  el.btnConfirmDownloadDelete.textContent = downloadLabel || "Download File & Delete";
+  el.btnConfirmDeleteOnly.textContent = deleteLabel || "Delete Without Downloading";
   el.confirmModal.classList.remove("hidden");
 
   const cleanup = () => {
     el.confirmModal.classList.add("hidden");
+    el.btnConfirmDownloadDelete.textContent = "Download File & Delete";
+    el.btnConfirmDeleteOnly.textContent = "Delete Without Downloading";
     el.btnConfirmDownloadDelete.onclick = null;
     el.btnConfirmDeleteOnly.onclick = null;
     el.btnConfirmCancel.onclick = null;
@@ -1935,7 +1940,7 @@ function renderBooksView() {
     if (bookEntries.length === 0) {
       const empty = document.createElement("p");
       empty.className = "muted-text";
-      empty.textContent = "No pages yet. Use + (or ⋯ on mobile) to add your first page.";
+      empty.textContent = "No pages yet.";
       indexContainer.appendChild(empty);
     } else {
       for (let i = 0; i < bookEntries.length; i++) {
@@ -2744,13 +2749,9 @@ function wireEvents() {
   const copyNoteContent = async () => {
     if (!currentEntry) return;
     const isView = el.paperSheet.classList.contains("is-view-mode");
-    const rawTitle = isView ? (currentEntry.title || "").trim() : el.entryTitle.value.trim();
-    const rawText = isView
+    const textToCopy = isView
       ? (currentEntry.content_text || "").trim()
       : ((el.entryEditor.innerText || "").replace(/\u00a0/g, " ").trim());
-    const textToCopy = rawTitle && rawTitle !== "Untitled"
-      ? (rawText ? `${rawTitle}\n\n${rawText}` : rawTitle)
-      : rawText;
     if (!textToCopy) {
       showToast("Note is empty");
       return;
@@ -3539,8 +3540,8 @@ function wireEvents() {
           <p>Organize your pages into structured Books and Chapters, and find any book, page, or note in seconds.</p>
         </div>
         <div class="welcome-tip-card">
-          <h3>100% Offline Ready</h3>
-          <p>Everything stays saved locally on this device even when you have no internet connection.</p>
+          <h3>Saved in This Browser</h3>
+          <p>Your Guest notes stay saved locally in this browser—even if you exit Guest mode and come back later on the same browser. You can clear them anytime in Settings.</p>
         </div>
         <div class="welcome-tip-card">
           <h3>Save &amp; Sync Anytime</h3>
@@ -4063,6 +4064,26 @@ function wireEvents() {
 
   // Backup & Restore
   el.btnExportZip.addEventListener("click", exportAllZip);
+  el.btnGuestClearNotes?.addEventListener("click", () => {
+    showDeleteConfirmModal({
+      title: "Clear Guest Notes?",
+      message: "This will permanently clear all local Guest notes and books from this browser. Download a backup first if you want to keep a copy.",
+      downloadLabel: "Download & Clear Notes",
+      deleteLabel: "Clear Notes",
+      onDownload: () => exportAllZip(),
+      onDelete: async () => {
+        if (autosaveTimer) clearTimeout(autosaveTimer);
+        const uid = getActiveUserId();
+        await clearUserData(uid);
+        try { localStorage.removeItem(`notepad_activity_${uid}`); } catch {}
+        await refreshDataFromDB();
+        loadEntryIntoEditor(createBlankEntry(), { mode: "write" });
+        renderBooksView();
+        renderDashboard();
+        showToast("Guest notes cleared.");
+      },
+    });
+  });
   el.btnExportJson.addEventListener("click", exportJson);
   el.btnExportTxt.addEventListener("click", exportTxt);
   el.btnExportMd.addEventListener("click", exportMarkdown);
