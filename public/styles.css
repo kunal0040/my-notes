@@ -1947,7 +1947,7 @@ body.fullscreen-mode .paper-sheet {
 
 /* Mobile Layout (< 768px) */
 .mobile-only {
-  display: none;
+  display: none !important;
 }
 
 @media (min-width: 768px) and (max-width: 1024px) {
