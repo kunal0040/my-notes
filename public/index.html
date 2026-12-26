@@ -233,7 +233,6 @@
                 <div id="view-mode-meta" class="view-mode-meta hidden"></div>
                 <div class="entry-actions-right">
                   <button id="btn-back-to-locker" class="btn btn-secondary btn-sm hidden" type="button" title="Back to Private Locker">← Locker</button>
-                  <button id="btn-add-next-page" class="btn btn-primary btn-sm hidden" type="button" title="Add next page to this book">+ Add Page</button>
                   <button id="btn-copy-content" class="icon-btn copy-link-btn desktop-note-action" type="button" title="Copy note content" aria-label="Copy note content">
                     <svg class="copy-content-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
                     <span class="copy-link-label hidden">Copied</span>
@@ -255,7 +254,10 @@
                 </div>
               </div>
 
-              <h2 id="view-mode-title" class="view-mode-title hidden"></h2>
+              <div class="view-title-row">
+                <h2 id="view-mode-title" class="view-mode-title hidden"></h2>
+                <button id="btn-add-next-page" class="btn btn-primary btn-sm hidden" type="button" title="Add next page to this book" style="margin-left:auto;flex-shrink:0;">+ Add Page</button>
+              </div>
 
               <!-- Book & Chapter/Part Number Assignment -->
               <div class="book-chapter-bar">
@@ -430,7 +432,10 @@
                   <h2 class="panel-title-h2">Settings, Account &amp; Backup</h2>
                   <p class="muted-text">Full control over your my-notes account, appearance, sync, and backups.</p>
                 </div>
-                <button type="button" class="btn btn-ghost btn-sm btn-back-to-note hidden">← Back</button>
+                <div class="entry-actions-right" style="gap:6px;">
+                  <button id="btn-settings-back-locker" type="button" class="btn btn-secondary btn-sm hidden">← Back to Locker</button>
+                  <button type="button" class="btn btn-ghost btn-sm btn-back-to-note hidden">← Back</button>
+                </div>
               </div>
             </div>
 
@@ -1116,6 +1121,7 @@
         <input id="locker-auth-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" class="input" placeholder="4–6 digit passcode" autocomplete="off" />
         <input id="locker-auth-password" type="password" class="input hidden" placeholder="Account password" autocomplete="current-password" />
         <button id="btn-locker-auth-submit" type="submit" class="btn btn-primary">Unlock</button>
+        <button id="btn-locker-auth-leave" type="button" class="btn btn-ghost btn-sm hidden">Leave</button>
       </form>
       <p id="locker-auth-error" class="error-text" aria-live="polite" style="margin:4px 0 0;"></p>
     </div>

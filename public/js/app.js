@@ -284,6 +284,7 @@ const el = {
   lockerAuthPin: document.getElementById("locker-auth-pin"),
   lockerAuthPassword: document.getElementById("locker-auth-password"),
   btnLockerAuthSubmit: document.getElementById("btn-locker-auth-submit"),
+  btnLockerAuthLeave: document.getElementById("btn-locker-auth-leave"),
   btnLockerAuthClose: document.getElementById("btn-locker-auth-close"),
   lockerAuthError: document.getElementById("locker-auth-error"),
   // Deleted Notes (30-Day Trash)
@@ -2459,25 +2460,40 @@ function openLockerAuthModal({
     el.lockerAuthPin.value = "";
     el.lockerAuthPassword.value = "";
 
+    const isConfirmOnly = mode === "confirmUnlock";
     el.lockerAuthOldPin.classList.toggle("hidden", mode !== "change");
+    el.lockerAuthPin.classList.toggle("hidden", isConfirmOnly);
     el.lockerAuthPin.placeholder =
       mode === "set" || mode === "change" ? "New 4–6 digit passcode" : "Enter 4–6 digit passcode";
     const needsPwd = mode === "unlockAll" && Boolean(getSession());
     el.lockerAuthPassword.classList.toggle("hidden", !needsPwd);
+    el.btnLockerAuthLeave?.classList.toggle("hidden", !isConfirmOnly);
     el.btnLockerAuthSubmit.textContent = submitLabel;
     el.lockerAuthModal.classList.remove("hidden");
-    (mode === "change" ? el.lockerAuthOldPin : el.lockerAuthPin).focus();
+    if (isConfirmOnly) {
+      el.btnLockerAuthSubmit.focus();
+    } else {
+      (mode === "change" ? el.lockerAuthOldPin : el.lockerAuthPin).focus();
+    }
 
     const finish = (ok) => {
       el.lockerAuthModal.classList.add("hidden");
+      el.lockerAuthPin.classList.remove("hidden");
+      el.btnLockerAuthLeave?.classList.add("hidden");
       el.lockerAuthForm.onsubmit = null;
       el.btnLockerAuthClose.onclick = null;
+      if (el.btnLockerAuthLeave) el.btnLockerAuthLeave.onclick = null;
       resolve(ok);
     };
 
     el.btnLockerAuthClose.onclick = () => finish(false);
+    if (el.btnLockerAuthLeave) el.btnLockerAuthLeave.onclick = () => finish(false);
     el.lockerAuthForm.onsubmit = async (e) => {
       e.preventDefault();
+      if (isConfirmOnly) {
+        finish(true);
+        return;
+      }
       el.lockerAuthError.textContent = "";
       const pin = el.lockerAuthPin.value.trim();
 
@@ -2607,12 +2623,12 @@ async function lockEntryById(entryId) {
 async function unlockBookById(bookId, { skipPrompt = false } = {}) {
   const book = books.find((b) => b.id === bookId);
   if (!book) return;
-  if (!skipPrompt && getPinHash()) {
+  if (!skipPrompt) {
     const ok = await openLockerAuthModal({
-      mode: "verify",
-      title: "🔓 Unlock Book",
-      desc: `Enter your Locker passcode to unhide "${book.title}".`,
-      submitLabel: "Unlock Book",
+      mode: "confirmUnlock",
+      title: "Unlock Book?",
+      desc: `Do you want to unlock "${book.title}" and move it back to your main workspace?`,
+      submitLabel: "Unlock",
     });
     if (!ok) return;
   }
@@ -2627,12 +2643,12 @@ async function unlockBookById(bookId, { skipPrompt = false } = {}) {
 async function unlockEntryById(entryId, { skipPrompt = false } = {}) {
   const fresh = (await getEntry(entryId)) || entries.find((e) => e.id === entryId);
   if (!fresh) return;
-  if (!skipPrompt && getPinHash()) {
+  if (!skipPrompt) {
     const ok = await openLockerAuthModal({
-      mode: "verify",
-      title: "🔓 Unlock Note",
-      desc: `Enter your Locker passcode to unhide "${formatEntryDisplayTitle(fresh)}".`,
-      submitLabel: "Unlock Note",
+      mode: "confirmUnlock",
+      title: "Unlock Note?",
+      desc: `Do you want to unlock "${formatEntryDisplayTitle(fresh)}" and move it back to your main workspace?`,
+      submitLabel: "Unlock",
     });
     if (!ok) return;
   }
@@ -4480,6 +4496,7 @@ function wireEvents() {
   });
 
   el.btnLockerBackMain?.addEventListener("click", exitLockerToMain);
+  document.getElementById("btn-settings-back-locker")?.addEventListener("click", () => switchView("locker"));
   el.btnBackToLocker?.addEventListener("click", async () => {
     await persistCurrentEntry({ force: true });
     switchView("locker");

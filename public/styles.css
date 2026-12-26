@@ -2483,6 +2483,10 @@ body.is-locker-settings #settings-locker-controls-card {
   display: block !important;
 }
 
+body.is-locker-settings #btn-settings-back-locker {
+  display: inline-flex !important;
+}
+
 .dash-card-title-group {
   display: flex;
   align-items: center;
@@ -2518,6 +2522,19 @@ body.is-locker-settings #settings-locker-controls-card {
 
 .dash-add-icon-btn:active {
   transform: scale(0.9);
+}
+
+.view-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.view-title-row .view-mode-title {
+  margin: 0;
+  min-width: 0;
+  flex: 1;
 }
 
 .app-toast {
