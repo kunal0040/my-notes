@@ -39,34 +39,6 @@ Most note apps today feel cluttered, slow, or store your private thoughts in pla
 
 ---
 
-## Screenshots
-
-> Live preview available at **[my-notes-a4x.pages.dev](https://my-notes-a4x.pages.dev/)** across desktop, tablet, and mobile viewports.
-
-<!-- Add screenshot images in docs/screenshots/ when ready:
-![Dashboard](docs/screenshots/dashboard.png)
-![Editor](docs/screenshots/editor.png)
--->
-
----
-
-## How to Run Locally
-
-```bash
-# 1. Install dependencies (Wrangler CLI)
-npm install
-
-# 2. Apply local D1 database migrations
-npx wrangler d1 migrations apply notepad-db --local
-
-# 3. Start the local Cloudflare Pages dev server
-npx wrangler pages dev --port 8788
-```
-
-Open `http://localhost:8788` in your browser.
-
----
-
 ## Versioning
 
 Current release:
