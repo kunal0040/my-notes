@@ -58,12 +58,17 @@
         </button>
 
         <div class="header-controls desktop-only">
-          <button id="btn-dashboard-top" class="btn btn-ghost btn-sm" type="button" title="Dashboard">
+          <button id="btn-dashboard-top" class="btn btn-ghost btn-sm main-header-only" type="button" title="Dashboard">
             Dashboard
           </button>
-          <button id="btn-books-top" class="btn btn-ghost btn-sm" type="button" title="Books &amp; Chapters">
+          <button id="btn-books-top" class="btn btn-ghost btn-sm main-header-only" type="button" title="Books &amp; Chapters">
             Books
           </button>
+          <span class="locker-header-badge locker-header-only hidden">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            Private Locker
+          </span>
+          <button id="btn-locker-back-main" class="btn btn-secondary btn-sm locker-header-only hidden" type="button" title="Return to main workspace">← Back to Main</button>
         </div>
         <button id="btn-logout-top" class="icon-btn hidden" type="button" title="Sign Out" aria-label="Sign Out">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
@@ -99,8 +104,7 @@
           <div id="sidebar-books-list" class="archive-tree"></div>
         </div>
 
-        <div class="sidebar-section">
-          <details class="activity-details">
+        <div id="sidebar-activity-section" class="sidebar-section">
             <summary class="sidebar-heading activity-summary">
               <span>Activity</span>
               <span class="activity-right">
@@ -228,6 +232,7 @@
                 <input id="entry-date" type="datetime-local" class="date-picker" aria-label="Note date and time" />
                 <div id="view-mode-meta" class="view-mode-meta hidden"></div>
                 <div class="entry-actions-right">
+                  <button id="btn-back-to-locker" class="btn btn-secondary btn-sm hidden" type="button" title="Back to Private Locker">← Locker</button>
                   <button id="btn-add-next-page" class="btn btn-primary btn-sm hidden" type="button" title="Add next page to this book">+ Add Page</button>
                   <button id="btn-copy-content" class="icon-btn copy-link-btn desktop-note-action" type="button" title="Copy note content" aria-label="Copy note content">
                     <svg class="copy-content-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
@@ -486,7 +491,7 @@
             </div>
 
             <!-- Appearance -->
-            <div class="settings-card">
+            <div class="settings-card" id="settings-appearance-card">
               <h2>Appearance</h2>
               <div class="setting-row">
                 <div>
@@ -532,19 +537,39 @@
             </div>
 
             <!-- Personal Dictionary -->
-            <div class="settings-card">
+            <div class="settings-card" id="settings-dict-card">
               <h2>Personal Dictionary</h2>
-              <p class="muted-text">Words you save via <strong>Move to Dictionary</strong>. You can add or remove words here anytime.</p>
+              <p class="muted-text">Words you save via <strong>Move to Dictionary</strong>. Add words here or open your saved dictionary list.</p>
               <form id="dict-add-form" class="inline-form" autocomplete="off">
                 <input id="dict-add-input" name="notepad_dict_word" type="text" class="input" placeholder="Add a word to dictionary…" autocomplete="off" data-lpignore="true" required />
                 <button type="submit" class="btn btn-primary">Add Word</button>
               </form>
-              <div id="dict-words-list" class="tag-chips" style="gap:6px;"></div>
+              <div class="inline-form" style="margin-top:8px;">
+                <button id="btn-show-dictionary" type="button" class="btn btn-secondary btn-sm">Show Dictionary (0)</button>
+              </div>
             </div>
 
-            <!-- Secret Locker -->
-            <div class="settings-card" id="settings-locker-card">
-              <h2>🔒 Secret Locker</h2>
+            <!-- Locker Controls (Shown only when inside Locker Settings) -->
+            <div class="settings-card hidden" id="settings-locker-controls-card">
+              <h2>
+                <svg class="lock-inline-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                Locker Controls
+              </h2>
+              <p class="muted-text">Manage your Locker passcode, back up locked items, or unlock them back to your main workspace.</p>
+              <div class="inline-form" style="flex-wrap:wrap;gap:8px;margin-top:8px;">
+                <button id="btn-locker-passcode" type="button" class="btn btn-secondary btn-sm">Change Passcode</button>
+                <button id="btn-locker-backup" type="button" class="btn btn-secondary btn-sm">Backup Locker (.zip)</button>
+                <button id="btn-locker-unlock-all" type="button" class="btn btn-secondary btn-sm danger-text">Unlock All</button>
+                <button id="btn-locker-lock-exit" type="button" class="btn btn-primary btn-sm">Lock &amp; Exit</button>
+              </div>
+            </div>
+
+            <!-- Secret Locker (Main Settings Entry) -->
+            <div class="settings-card main-settings-only" id="settings-locker-card">
+              <h2>
+                <svg class="lock-inline-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                Secret Locker
+              </h2>
               <p class="muted-text">Hide private books &amp; notes behind one shared passcode. Read and write safely inside the Locker while keeping them hidden everywhere else.</p>
               <div class="inline-form" style="flex-wrap:wrap;gap:8px;margin-top:8px;">
                 <button id="btn-open-locker" type="button" class="btn btn-primary">Open Locker →</button>
@@ -574,7 +599,7 @@
             </div>
 
             <!-- Backup & Restore -->
-            <div class="settings-card">
+            <div class="settings-card main-settings-only" id="settings-backup-card">
               <h2>Backup &amp; Restore</h2>
               <p class="muted-text">Download all notes or restore from a file previously downloaded by my-notes (<code>.zip</code>, <code>.json</code>, <code>.txt</code>, or <code>.md</code>).</p>
               <div class="backup-actions">
@@ -593,7 +618,7 @@
             </div>
 
             <!-- About, Privacy & Feedback -->
-            <div class="settings-card">
+            <div class="settings-card" id="settings-contact-card">
               <h2>About, Privacy &amp; Feedback</h2>
               <p class="muted-text">Learn about my-notes, review our privacy policy, or reach out with feedback.</p>
               <div class="inline-form" style="flex-wrap:wrap;gap:8px;">
@@ -616,21 +641,16 @@
           </div>
         </section>
         <!-- SECRET LOCKER VIEW -->
-        <section id="view-locker" class="view" aria-label="Secret Locker">
+        <section id="view-locker" class="view" aria-label="Private Locker">
           <div class="panel-container locker-container">
             <div class="settings-card locker-hero">
-              <div class="entry-meta-row" style="flex-wrap:wrap;gap:12px;">
-                <div>
-                  <span class="landing-kicker">🔐 TOP SECRET LOCKER</span>
-                  <h2 style="margin:4px 0 4px;font-size:24px;">Shh… The Secret Locker</h2>
-                  <p id="locker-goofy-msg" class="muted-text" style="margin:0;">No snooping allowed. Locked tighter than your 2016 diary — even the AI can’t peek here.</p>
-                </div>
-                <div class="entry-actions-right" style="flex-wrap:wrap;">
-                  <button id="btn-locker-back" type="button" class="btn btn-ghost btn-sm">← Back</button>
-                  <button id="btn-locker-passcode" type="button" class="btn btn-secondary btn-sm">Change Passcode</button>
-                  <button id="btn-locker-unlock-all" type="button" class="btn btn-secondary btn-sm danger-text">Unlock All</button>
-                  <button id="btn-locker-lock-exit" type="button" class="btn btn-primary btn-sm">Lock &amp; Exit</button>
-                </div>
+              <div>
+                <span class="landing-kicker locker-kicker">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                  PRIVATE LOCKER
+                </span>
+                <h2 style="margin:6px 0 4px;font-size:24px;">Private Locker</h2>
+                <p id="locker-goofy-msg" class="muted-text" style="margin:0;">End-to-end encrypted space for your private books and notes.</p>
               </div>
             </div>
 
@@ -656,10 +676,12 @@
               <div class="settings-card locker-main">
                 <div id="locker-main-content">
                   <div class="locker-empty-state">
-                    <div style="font-size:34px;margin-bottom:8px;">🕵️‍♂️🔒</div>
-                    <h3 style="margin:0 0 6px;">Vault’s Quiet</h3>
+                    <div class="locker-empty-icon" aria-hidden="true">
+                      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    </div>
+                    <h3 style="margin:0 0 6px;">No Locked Item Selected</h3>
                     <p class="muted-text" style="max-width:380px;margin:0 auto;">
-                      Pick a locked book or note from the left index to read &amp; write safely, or lock any book/note from its <strong>⋯</strong> menu.
+                      Select a locked book or note from the index to read &amp; write safely, or lock any item from its <strong>⋯</strong> menu.
                     </p>
                   </div>
                 </div>
@@ -885,6 +907,34 @@
         <span>Settings</span>
       </button>
     </nav>
+
+    <!-- Locker Mobile Bottom Navigation Bar (< 768px) -->
+    <nav id="mobile-locker-nav" class="mobile-nav mobile-locker-nav mobile-only hidden" aria-label="Locker Mobile Navigation">
+      <button type="button" class="mobile-nav-btn active" data-locker-action="locker">
+        <span class="nav-icon" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </span>
+        <span>Locker</span>
+      </button>
+      <button type="button" class="mobile-nav-btn" data-locker-action="new">
+        <span class="nav-icon" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        </span>
+        <span>New Note</span>
+      </button>
+      <button type="button" class="mobile-nav-btn" data-locker-action="settings">
+        <span class="nav-icon" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </span>
+        <span>Settings</span>
+      </button>
+      <button type="button" class="mobile-nav-btn" data-locker-action="main">
+        <span class="nav-icon" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </span>
+        <span>Back to Main</span>
+      </button>
+    </nav>
   </div>
 
   <!-- Centered Glass Contact & Feedback Modal -->
@@ -1009,11 +1059,26 @@
     </div>
   </div>
 
+  <!-- Centered Glass Personal Dictionary Popup -->
+  <div id="dictionary-modal" class="lock-screen dictionary-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="dict-modal-title">
+    <div class="lock-card glass-modal" style="max-width: 480px; text-align: left;">
+      <div class="entry-meta-row" style="gap:8px;">
+        <h2 id="dict-modal-title" style="margin:0;font-size:18px;">Personal Dictionary</h2>
+        <div class="entry-actions-right">
+          <button id="btn-export-dictionary" type="button" class="btn btn-secondary btn-sm">Export (.txt)</button>
+          <button id="btn-dict-modal-close" type="button" class="icon-btn" aria-label="Close">✕</button>
+        </div>
+      </div>
+      <p class="muted-text" style="margin:6px 0 10px;">Your saved words for spellcheck &amp; writing.</p>
+      <div id="dict-words-list" class="tag-chips" style="gap:6px;max-height:260px;overflow-y:auto;"></div>
+    </div>
+  </div>
+
   <!-- Centered Glass Locker Passcode / Auth Modal -->
   <div id="locker-auth-modal" class="lock-screen hidden" role="dialog" aria-modal="true" aria-labelledby="locker-auth-title">
     <div class="lock-card glass-modal" style="max-width: 400px; text-align: left;">
       <div class="entry-meta-row">
-        <h2 id="locker-auth-title" style="margin:0;font-size:18px;">🔐 Enter Locker Passcode</h2>
+        <h2 id="locker-auth-title" style="margin:0;font-size:18px;">Enter Locker Passcode</h2>
         <button id="btn-locker-auth-close" type="button" class="icon-btn" aria-label="Close">✕</button>
       </div>
       <p id="locker-auth-desc" class="muted-text" style="margin:6px 0 8px;line-height:1.45;"></p>

@@ -141,6 +141,11 @@ export async function exportAllZip() {
     getAllEntries({ includeDeleted: false, userId }),
     getAllBooks({ includeDeleted: false, userId }),
   ]);
+  const lockedBookIds = new Set(
+    books
+      .filter((b) => typeof b.description === "string" && b.description.startsWith("[[LOCKED]]"))
+      .map((b) => b.id)
+  );
   const files = [
     {
       name: "backup.json",
@@ -154,12 +159,52 @@ export async function exportAllZip() {
   for (const e of entries) {
     const label = e.title || e.chapter_title || "untitled";
     const safe = label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "note";
+    const isLocked =
+      (typeof e.mood === "string" && e.mood.startsWith("[[LOCKED]]")) ||
+      (e.book_id && lockedBookIds.has(e.book_id));
+    const folder = isLocked ? "Locker" : "notes";
     files.push({
-      name: `notes/${safe}-${e.id.slice(0, 6)}.md`,
+      name: `${folder}/${safe}-${e.id.slice(0, 6)}.md`,
       content: `# ${label}\n\n${e.content_text || ""}\n`,
     });
   }
   downloadFile(`my-notes-backup-${dateStamp()}.zip`, buildZipBlob(files), "application/zip");
+}
+
+export async function exportLockerZip() {
+  const userId = getActiveUserId();
+  const [entries, books] = await Promise.all([
+    getAllEntries({ includeDeleted: false, userId }),
+    getAllBooks({ includeDeleted: false, userId }),
+  ]);
+  const lockedBooks = books.filter(
+    (b) => typeof b.description === "string" && b.description.startsWith("[[LOCKED]]")
+  );
+  const lockedBookIds = new Set(lockedBooks.map((b) => b.id));
+  const lockedEntries = entries.filter(
+    (e) =>
+      (typeof e.mood === "string" && e.mood.startsWith("[[LOCKED]]")) ||
+      (e.book_id && lockedBookIds.has(e.book_id))
+  );
+  const files = [
+    {
+      name: "Locker/locker-backup.json",
+      content: JSON.stringify(
+        { app: "my-notes-locker", exported_at: new Date().toISOString(), entries: lockedEntries, books: lockedBooks },
+        null,
+        2
+      ),
+    },
+  ];
+  for (const e of lockedEntries) {
+    const label = e.title || e.chapter_title || "untitled";
+    const safe = label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "note";
+    files.push({
+      name: `Locker/${safe}-${e.id.slice(0, 6)}.md`,
+      content: `# ${label}\n\n${e.content_text || ""}\n`,
+    });
+  }
+  downloadFile(`my-notes-locker-${dateStamp()}.zip`, buildZipBlob(files), "application/zip");
 }
 
 function readZipTextFiles(arrayBuffer) {

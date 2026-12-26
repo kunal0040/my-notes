@@ -23,7 +23,7 @@ import {
 import { createSyncEngine } from "./sync.js";
 import { initEditor, sanitizeHtml } from "./editor.js";
 import { hashPin, verifyPin, getE2EEKey, encryptString, decryptString, encryptBytes, decryptBytes } from "./crypto.js";
-import { exportJson, exportTxt, exportMarkdown, exportBookZip, exportAllZip, importBackupFile } from "./backup.js";
+import { exportJson, exportTxt, exportMarkdown, exportBookZip, exportAllZip, exportLockerZip, importBackupFile } from "./backup.js";
 import {
   getSession,
   getActiveUserId,
@@ -52,6 +52,8 @@ let openLockedBookId = null;
 let lastNonInfoView = null;
 let openedFromNotePage = false;
 let vaultUnlocked = false;
+let isLockerMode = false;
+let isLockerSettings = false;
 let trashUnlocked = false;
 let lockedActionMode = null;
 let currentEntry = null;
@@ -77,7 +79,10 @@ const el = {
   // Header controls
   btnDashboardTop: document.getElementById("btn-dashboard-top"),
   btnBooksTop: document.getElementById("btn-books-top"),
+  btnLockerBackMain: document.getElementById("btn-locker-back-main"),
+  btnBackToLocker: document.getElementById("btn-back-to-locker"),
   btnSettingsTop: document.getElementById("btn-settings-top"),
+  mobileLockerNav: document.getElementById("mobile-locker-nav"),
 
   // Views
   views: {
@@ -239,6 +244,10 @@ const el = {
   dictAddForm: document.getElementById("dict-add-form"),
   dictAddInput: document.getElementById("dict-add-input"),
   dictWordsList: document.getElementById("dict-words-list"),
+  btnShowDictionary: document.getElementById("btn-show-dictionary"),
+  dictionaryModal: document.getElementById("dictionary-modal"),
+  btnExportDictionary: document.getElementById("btn-export-dictionary"),
+  btnDictModalClose: document.getElementById("btn-dict-modal-close"),
   // Secret Locker
   btnOpenLocker: document.getElementById("btn-open-locker"),
   btnLockerChangePasscode: document.getElementById("btn-locker-change-passcode"),
@@ -246,6 +255,7 @@ const el = {
   lockerGoofyMsg: document.getElementById("locker-goofy-msg"),
   btnLockerBack: document.getElementById("btn-locker-back"),
   btnLockerPasscode: document.getElementById("btn-locker-passcode"),
+  btnLockerBackup: document.getElementById("btn-locker-backup"),
   btnLockerUnlockAll: document.getElementById("btn-locker-unlock-all"),
   btnLockerLockExit: document.getElementById("btn-locker-lock-exit"),
   lockerBooksCount: document.getElementById("locker-books-count"),
@@ -666,6 +676,19 @@ function switchView(name, { updateUrl = true } = {}) {
   if (name === "locker" && !vaultUnlocked) {
     name = "dashboard";
   }
+  if (name === "locker") {
+    isLockerMode = true;
+    isLockerSettings = false;
+  } else if (name === "settings" && isLockerMode) {
+    isLockerSettings = true;
+  } else if (name === "dashboard" || name === "books" || name === "archive" || name === "login" || name === "welcome") {
+    isLockerMode = false;
+    isLockerSettings = false;
+    vaultUnlocked = false;
+  } else if (name === "settings") {
+    isLockerSettings = false;
+    vaultUnlocked = false;
+  }
   for (const [key, section] of Object.entries(el.views)) {
     section.classList.toggle("active", key === name);
   }
@@ -676,16 +699,21 @@ function switchView(name, { updateUrl = true } = {}) {
   for (const btn of el.mobileNavBtns) {
     btn.classList.toggle("active", btn.dataset.view === name);
   }
+  el.body.classList.toggle("is-locker-mode", isLockerMode);
+  el.body.classList.toggle("is-locker-settings", isLockerSettings);
   el.body.classList.toggle("is-landing", name === "login");
   el.body.classList.toggle("is-share", name === "shared");
   el.body.classList.toggle("is-info", name === "about" || name === "privacy");
   el.body.classList.toggle("is-write-view", name === "write");
   el.body.classList.toggle("is-welcome", name === "welcome");
   if (name === "settings") {
-    vaultUnlocked = false;
     trashUnlocked = false;
     updateVaultUI();
     updateTrashUI();
+  }
+  if (isLockerMode) {
+    renderBooksTree(el.sidebarBooksList, el.sidebarBooksSearch?.value || "");
+    renderRecentNotes(el.recentNotesList, el.sidebarRecentSearch?.value || "");
   }
   // Collapse left sidebar by default on Dashboard, Settings, and Welcome, while still allowing user to open/close it via the toggle button
   el.sidebar.classList.remove("hidden");
@@ -1304,6 +1332,9 @@ function loadEntryIntoEditor(entry, { mode = "view" } = {}) {
   setEditorMode(mode);
 
   el.saveIndicator.textContent = "Saved locally";
+  const currentBookObj = currentEntry.book_id ? books.find((b) => b.id === currentEntry.book_id) : null;
+  const inLockedItem = isEntryLocked(currentEntry) || (currentBookObj && isBookLocked(currentBookObj));
+  el.btnBackToLocker?.classList.toggle("hidden", !(vaultUnlocked && inLockedItem));
   highlightActiveSidebarEntry();
 }
 
@@ -1628,6 +1659,9 @@ async function refreshDataFromDB() {
 }
 
 function renderDictionaryList() {
+  if (el.btnShowDictionary) {
+    el.btnShowDictionary.textContent = `Show Dictionary (${dictionaryWords.length})`;
+  }
   if (!el.dictWordsList) return;
   el.dictWordsList.innerHTML = "";
   if (dictionaryWords.length === 0) {
@@ -1706,10 +1740,10 @@ function openItemMenu(anchorBtn, { onAddPage, onPin, pinLabel, onRename, onLock,
 function renderBooksTree(container, query = "") {
   if (!container) return;
   container.innerHTML = "";
-  const visibleBooks = getVisibleBooks();
+  const visibleBooks = isLockerMode ? getLockedBooks() : getVisibleBooks();
   const q = (query || "").trim().toLowerCase();
   if (visibleBooks.length === 0) {
-    container.innerHTML = `<p class="muted-text" style="font-size:12px;">No books yet.</p>`;
+    container.innerHTML = `<p class="muted-text" style="font-size:12px;">${isLockerMode ? "No locked books." : "No books yet."}</p>`;
     return;
   }
   let renderedCount = 0;
@@ -1767,8 +1801,8 @@ function renderBooksTree(container, query = "") {
           renderBooksView();
           if (syncEngine) syncEngine.scheduleRealtimeSync();
         },
-        onLock: () => lockBookById(b.id),
-        lockLabel: "Lock Book",
+        onLock: () => (isBookLocked(b) ? unlockBookById(b.id) : lockBookById(b.id)),
+        lockLabel: isBookLocked(b) ? "Unlock Book" : "Lock Book",
         onDownload: () => exportBookZip(b, bookPages),
         onDelete: () => {
           showDeleteConfirmModal({
@@ -2078,8 +2112,10 @@ function makeSidebarEntryBtn(entry) {
         const fresh = (await getEntry(entry.id)) || entry;
         downloadSingleEntryMd(fresh);
       },
-      onLock: !entry.book_id ? () => lockEntryById(entry.id) : null,
-      lockLabel: "Lock Note",
+      onLock: isEntryLocked(entry)
+        ? () => unlockEntryById(entry.id)
+        : (!entry.book_id ? () => lockEntryById(entry.id) : null),
+      lockLabel: isEntryLocked(entry) ? "Unlock Note" : "Lock Note",
       onDelete: () => handleDeleteEntry(entry.id),
     });
   });
@@ -2188,14 +2224,15 @@ function renderRecentNotes(container, query = "") {
   if (!container) return;
   container.innerHTML = "";
   const q = (query || "").trim().toLowerCase();
-  const generalNotes = getVisibleEntries().filter((e) => {
+  const sourceEntries = isLockerMode ? getLockedEntries() : getVisibleEntries();
+  const generalNotes = sourceEntries.filter((e) => {
     if (e.book_id) return false;
     if (!q) return true;
     const hay = `${formatEntryDisplayTitle(e)} ${e.title || ""} ${e.content_text || ""} ${e.entry_date || ""} ${(e.tags || []).map((t) => `#${String(t).replace(/^#/, "")}`).join(" ")}`.toLowerCase();
     return hay.includes(q);
   });
   if (generalNotes.length === 0) {
-    container.innerHTML = `<p class="muted-text" style="font-size:12px;margin:2px 0;">${q ? "No matching notes." : "No pages yet."}</p>`;
+    container.innerHTML = `<p class="muted-text" style="font-size:12px;margin:2px 0;">${q ? "No matching notes." : (isLockerMode ? "No locked notes." : "No pages yet.")}</p>`;
     return;
   }
   for (const e of generalNotes) {
@@ -2312,12 +2349,15 @@ async function renderTrashNotes() {
   for (const item of deleted) {
     const ageMs = now - Date.parse(item.deleted_at);
     const daysLeft = Math.max(1, Math.ceil((maxAgeMs - ageMs) / (24 * 60 * 60 * 1000)));
+    const itemBook = item.book_id ? books.find((b) => b.id === item.book_id) : null;
+    const wasLocked = isEntryLocked(item) || Boolean(itemBook && isBookLocked(itemBook));
+    const lockedBadge = wasLocked ? ` <span class="muted-badge">Locked</span>` : "";
     const row = document.createElement("div");
     row.className = "book-chapter-row";
     row.style.cursor = "default";
     row.innerHTML = `
       <div>
-        <strong>${escapeHtml(item.title || "Untitled")}</strong>
+        <strong>${escapeHtml(item.title || "Untitled")}</strong>${lockedBadge}
         <div class="sidebar-entry-date">Deleted ${formatDisplayDate(item.deleted_at)} · ${daysLeft} ${daysLeft === 1 ? "day" : "days"} left</div>
       </div>
       <div class="entry-actions-right" style="flex-wrap:wrap;">
@@ -2346,11 +2386,12 @@ async function renderTrashNotes() {
 
 let lockerSelectedBookId = null;
 
+const LOCK_ICON_SVG = `<svg class="lock-inline-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`;
+
 const LOCKER_GOOFY_LINES = [
-  "No snooping allowed. Locked tighter than your 2016 diary — even the AI can’t peek here.",
-  "Shh… secret thoughts only. Nosy shoulder-surfers hate this one simple trick.",
-  "Welcome to the vault. Your secrets are safe, encrypted, and slightly dramatic.",
-  "Nothing to see here, officer. Just totally normal, definitely-not-secret notes.",
+  "End-to-end encrypted space for your private books and notes.",
+  "Protected by your Locker passcode. Everything here stays hidden from your main workspace.",
+  "Quiet, encrypted storage for sensitive drafts and personal journals.",
 ];
 
 function updateVaultUI() {
@@ -2364,7 +2405,7 @@ function updateVaultUI() {
 
 function openLockerAuthModal({
   mode = "verify",
-  title = "🔐 Enter Locker Passcode",
+  title = "Enter Locker Passcode",
   desc = "",
   submitLabel = "Unlock",
 } = {}) {
@@ -2599,7 +2640,7 @@ function renderLockerView() {
       row.className = `locker-index-item${lockerSelectedBookId === book.id ? " active" : ""}`;
       const pages = getSortedBookPages(book.id);
       row.innerHTML = `
-        <span class="locker-index-title">🔒 ${escapeHtml(book.title)} <span class="muted-badge">${pages.length}</span></span>
+        <span class="locker-index-title">${LOCK_ICON_SVG}${escapeHtml(book.title)} <span class="muted-badge">${pages.length}</span></span>
       `;
       row.addEventListener("click", () => {
         lockerSelectedBookId = book.id;
@@ -2653,7 +2694,7 @@ function renderLockerView() {
     for (const note of lockedNotes) {
       const row = document.createElement("div");
       row.className = "locker-index-item";
-      row.innerHTML = `<span class="locker-index-title">🔒 ${escapeHtml(formatEntryDisplayTitle(note))}</span>`;
+      row.innerHTML = `<span class="locker-index-title">${LOCK_ICON_SVG}${escapeHtml(formatEntryDisplayTitle(note))}</span>`;
       row.addEventListener("click", async () => {
         const fresh = (await getEntry(note.id)) || note;
         loadEntryIntoEditor(fresh, { mode: "view" });
@@ -2683,10 +2724,12 @@ function renderLockerView() {
   if (!activeBook) {
     el.lockerMainContent.innerHTML = `
       <div class="locker-empty-state">
-        <div style="font-size:34px;margin-bottom:8px;">🕵️‍♂️🔒</div>
-        <h3 style="margin:0 0 6px;">Vault’s Quiet</h3>
+        <div class="locker-empty-icon" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
+        <h3 style="margin:0 0 6px;">No Locked Item Selected</h3>
         <p class="muted-text" style="max-width:380px;margin:0 auto;">
-          Pick a locked book or note from the left index to read &amp; write safely, or lock any book/note from its <strong>⋯</strong> menu.
+          Select a locked book or note from the index to read &amp; write safely, or lock any item from its <strong>⋯</strong> menu.
         </p>
       </div>
     `;
@@ -2697,7 +2740,7 @@ function renderLockerView() {
   el.lockerMainContent.innerHTML = `
     <div class="entry-meta-row" style="margin-bottom:12px;flex-wrap:wrap;gap:8px;">
       <div>
-        <h3 style="margin:0;font-size:20px;">🔒 ${escapeHtml(activeBook.title)}</h3>
+        <h3 style="margin:0;font-size:20px;">${LOCK_ICON_SVG}${escapeHtml(activeBook.title)}</h3>
         <p class="muted-text" style="margin:2px 0 0;font-size:12.5px;">${pages.length} ${pages.length === 1 ? "page" : "pages"} · Still locked &amp; hidden outside Locker</p>
       </div>
       <div class="entry-actions-right" style="flex-wrap:wrap;">
@@ -4115,8 +4158,8 @@ function wireEvents() {
     openLoginPage("register");
   });
   el.btnGuestLogoutDownload?.addEventListener("click", async () => {
-    await exportAllZip();
-    showToast("Guest notes backup downloaded!");
+    await exportTxt();
+    showToast("Guest notes backup (.txt) downloaded!");
   });
   el.btnGuestLogoutClear?.addEventListener("click", async () => {
     el.guestLogoutModal?.classList.add("hidden");
@@ -4203,7 +4246,7 @@ function wireEvents() {
 
   el.btnDeactivateAccount.addEventListener("click", () => openDangerModal("deactivate"));
   el.btnDeleteAccount.addEventListener("click", () => openDangerModal("delete"));
-  el.btnDangerDownloadZip.addEventListener("click", exportAllZip);
+  el.btnDangerDownloadZip.addEventListener("click", exportTxt);
   el.btnDangerCancel.addEventListener("click", () => el.accountDangerModal.classList.add("hidden"));
 
   el.accountDangerForm.addEventListener("submit", async (e) => {
@@ -4232,6 +4275,74 @@ function wireEvents() {
   });
 
   // Secret Locker
+  el.btnShowDictionary?.addEventListener("click", () => {
+    renderDictionaryList();
+    el.dictionaryModal?.classList.remove("hidden");
+  });
+  el.btnDictModalClose?.addEventListener("click", () => {
+    el.dictionaryModal?.classList.add("hidden");
+  });
+  el.dictionaryModal?.addEventListener("click", (e) => {
+    if (e.target === el.dictionaryModal) el.dictionaryModal.classList.add("hidden");
+  });
+  el.btnExportDictionary?.addEventListener("click", () => {
+    if (dictionaryWords.length === 0) {
+      showToast("Dictionary is empty.");
+      return;
+    }
+    const text = dictionaryWords.map((w) => w.word).join("\n") + "\n";
+    const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `my-notes-dictionary-${new Date().toISOString().slice(0, 10)}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast("Dictionary exported (.txt)!");
+  });
+
+  const exitLockerToMain = async () => {
+    vaultUnlocked = false;
+    isLockerMode = false;
+    isLockerSettings = false;
+    lockerSelectedBookId = null;
+    el.body.classList.remove("is-locker-mode", "is-locker-settings");
+    await refreshDataFromDB();
+    switchView("dashboard");
+    showToast("Locker locked.");
+  };
+
+  el.btnLockerBackMain?.addEventListener("click", exitLockerToMain);
+  el.btnBackToLocker?.addEventListener("click", async () => {
+    await persistCurrentEntry({ force: true });
+    switchView("locker");
+  });
+  el.btnLockerBackup?.addEventListener("click", async () => {
+    await exportLockerZip();
+    showToast("Locker backup (.zip) downloaded!");
+  });
+  el.mobileLockerNav?.addEventListener("click", async (e) => {
+    const btn = e.target.closest("[data-locker-action]");
+    if (!btn) return;
+    const action = btn.dataset.lockerAction;
+    if (action === "locker") {
+      switchView("locker");
+    } else if (action === "new") {
+      const created = createBlankEntry();
+      created.mood = setEntryLockedMood("", true);
+      await saveEntry(created, getActiveUserId());
+      await refreshDataFromDB();
+      loadEntryIntoEditor(created, { mode: "write" });
+      switchView("write");
+    } else if (action === "settings") {
+      switchView("settings");
+    } else if (action === "main") {
+      await exitLockerToMain();
+    }
+  });
+
   el.btnOpenLocker?.addEventListener("click", async () => {
     if (!getPinHash()) {
       const ok = await ensureLockerPasscode();
@@ -4246,7 +4357,7 @@ function wireEvents() {
     }
     const ok = await openLockerAuthModal({
       mode: "verify",
-      title: "🔐 Open Secret Locker",
+      title: "Open Private Locker",
       desc: "Enter your 4–6 digit Locker passcode to enter.",
       submitLabel: "Open Locker",
     });
@@ -4263,7 +4374,7 @@ function wireEvents() {
     }
     await openLockerAuthModal({
       mode: "change",
-      title: "🔑 Change Locker Passcode",
+      title: "Change Locker Passcode",
       desc: "Enter your current passcode and choose a new 4–6 digit passcode.",
       submitLabel: "Update Passcode",
     });
@@ -4272,12 +4383,7 @@ function wireEvents() {
   el.btnLockerBack?.addEventListener("click", () => switchView("settings"));
   el.btnLockerPasscode?.addEventListener("click", handleSetOrChangePasscode);
   el.btnLockerUnlockAll?.addEventListener("click", unlockAllLocked);
-  el.btnLockerLockExit?.addEventListener("click", () => {
-    vaultUnlocked = false;
-    lockerSelectedBookId = null;
-    switchView("dashboard");
-    showToast("Locker locked.");
-  });
+  el.btnLockerLockExit?.addEventListener("click", exitLockerToMain);
 
   // Deleted Notes (30-Day Trash)
   el.trashGate?.addEventListener("submit", async (e) => {
@@ -4495,7 +4601,7 @@ function wireEvents() {
       message: "This will permanently clear all local Guest notes and books from this browser. Download a backup first if you want to keep a copy.",
       downloadLabel: "Download & Clear Notes",
       deleteLabel: "Clear Notes",
-      onDownload: () => exportAllZip(),
+      onDownload: () => exportTxt(),
       onDelete: async () => {
         if (autosaveTimer) clearTimeout(autosaveTimer);
         const uid = getActiveUserId();

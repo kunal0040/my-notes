@@ -2377,6 +2377,75 @@ body.fullscreen-mode .paper-sheet {
   }
 }
 
+.lock-inline-icon {
+  vertical-align: -2px;
+  margin-right: 5px;
+  color: var(--accent);
+}
+
+.locker-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.locker-header-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid rgba(45, 212, 191, 0.35);
+}
+
+.locker-empty-icon {
+  width: 54px;
+  height: 54px;
+  margin: 0 auto 12px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid rgba(45, 212, 191, 0.3);
+}
+
+.dictionary-backdrop {
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+body.is-locker-mode .main-header-only,
+body.is-locker-mode #btn-new-entry,
+body.is-locker-mode #sync-status-pill,
+body.is-locker-mode #btn-account-top,
+body.is-locker-mode #btn-logout-top,
+body.is-locker-mode #sidebar-activity-section,
+body.is-locker-mode .mobile-nav:not(.mobile-locker-nav) {
+  display: none !important;
+}
+
+body.is-locker-mode .locker-header-only {
+  display: inline-flex !important;
+}
+
+body.is-locker-mode .mobile-locker-nav {
+  display: flex !important;
+}
+
+body.is-locker-settings .main-settings-only {
+  display: none !important;
+}
+
+body.is-locker-settings #settings-locker-controls-card {
+  display: block !important;
+}
+
 .app-toast {
   position: fixed;
   left: 50%;
