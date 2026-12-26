@@ -1910,7 +1910,6 @@ function renderManageNotesView() {
     const card = document.createElement("div");
     card.className = "book-card manage-note-card";
     const pinBadge = note.is_pinned ? PIN_ICON_SVG : "";
-    const preview = (note.content_text || "").trim().slice(0, 100);
     card.innerHTML = `
       <div class="entry-meta-row" style="gap:10px;">
         <div style="min-width:0;flex:1;cursor:pointer;" class="manage-note-open">
@@ -1936,7 +1935,6 @@ function renderManageNotesView() {
         </div>
         <button type="button" class="icon-symbol-btn mobile-only kebab-btn mobile-note-kebab" title="Note options" aria-label="Note options" style="font-size:18px;">⋯</button>
       </div>
-      ${preview ? `<p class="muted-text manage-note-preview">${escapeHtml(preview)}</p>` : ""}
     `;
     const onOpen = async () => {
       const fresh = (await getEntry(note.id)) || note;
