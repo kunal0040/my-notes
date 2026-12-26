@@ -15,12 +15,16 @@ export async function onRequestPost(context) {
     return Response.json({ error: "Invalid JSON body." }, { status: 400 });
   }
 
-  const prompt = typeof body.prompt === "string" ? body.prompt.trim() : "";
+  const rawPrompt = typeof body.prompt === "string" ? body.prompt.trim() : "";
+  const prompt = rawPrompt.slice(0, 1000);
   const content = typeof body.content === "string" ? body.content.trim() : "";
   const lang = body.lang === "hinglish" ? "hinglish" : "english";
 
   if (!prompt) {
     return Response.json({ error: "Please enter a question." }, { status: 400 });
+  }
+  if (rawPrompt.length > 1000) {
+    return Response.json({ error: "Question is too long (max 1000 characters)." }, { status: 400 });
   }
 
   const clippedContent = content.slice(0, 12000);
@@ -54,6 +58,7 @@ export async function onRequestPost(context) {
       try {
         const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
           method: "POST",
+          signal: AbortSignal.timeout(12000),
           headers: {
             "Content-Type": "application/json",
             Authorization: `Bearer ${env.OPENROUTER_API_KEY}`,

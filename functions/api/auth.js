@@ -160,6 +160,7 @@ async function sendNoticeToAllEmails(env, userRow, subject, textBody) {
     targets.map((to) =>
       fetch(env.EMAIL_WEBHOOK_URL, {
         method: "POST",
+        signal: AbortSignal.timeout(12000),
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           secret: (env.EMAIL_WEBHOOK_SECRET || "").trim(),
@@ -570,6 +571,7 @@ export async function onRequestPost(context) {
 
     const emailRes = await fetch(env.EMAIL_WEBHOOK_URL, {
       method: "POST",
+      signal: AbortSignal.timeout(12000),
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         secret: (env.EMAIL_WEBHOOK_SECRET || "").trim(),

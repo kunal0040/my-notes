@@ -60,6 +60,7 @@ export async function onRequestPost(context) {
   try {
     const res = await fetch(env.EMAIL_WEBHOOK_URL, {
       method: "POST",
+      signal: AbortSignal.timeout(12000),
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         secret: (env.EMAIL_WEBHOOK_SECRET || "").trim(),

@@ -18,3 +18,5 @@ dist/
 Thumbs.db
 *.log
 *.tmp
+public/*.zip
+public/*.sql
