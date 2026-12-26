@@ -157,9 +157,20 @@ export function createSyncEngine({ onStatusChange, onRemoteApplied }) {
         purgeChunks.length
       );
 
+      let localActivityMap = {};
+      const activityKey = `mynotes_activity_entries_${userId || "default"}`;
+      try {
+        const rawAct = localStorage.getItem(activityKey);
+        const parsedAct = rawAct ? JSON.parse(rawAct) : {};
+        if (parsedAct && typeof parsedAct === "object") localActivityMap = parsedAct;
+      } catch {
+        localActivityMap = {};
+      }
+
       let latestData = null;
       const ackedPurgeIds = new Set();
       for (let idx = 0; idx < totalBatches; idx++) {
+        const isLast = idx === totalBatches - 1;
         const chunk = entryChunks[idx] || [];
         const bChunk = bookChunks[idx] || [];
         const dChunk = dictChunks[idx] || [];
@@ -177,6 +188,7 @@ export function createSyncEngine({ onStatusChange, onRemoteApplied }) {
           book_mutations: encryptedBookMutations,
           dictionary_mutations: encryptedDictMutations,
           purge_entry_ids: pChunk,
+          ...(isLast ? { activity_map: localActivityMap } : {}),
         });
 
         const res = await fetch("/api/sync", {
@@ -267,7 +279,20 @@ export function createSyncEngine({ onStatusChange, onRemoteApplied }) {
         await setMeta(`purge_entry_ids:${userId}`, remainingPurgeIds);
       }
 
-      if ((hadEntryChanges || hadBookChanges || hadDictChanges) && onRemoteApplied) {
+      let hadActivityChanges = false;
+      if (data.activity_map && typeof data.activity_map === "object") {
+        const mergedStr = JSON.stringify(data.activity_map);
+        if (mergedStr !== JSON.stringify(localActivityMap)) {
+          try {
+            localStorage.setItem(activityKey, mergedStr);
+            hadActivityChanges = true;
+          } catch {
+            // ignore quota errors
+          }
+        }
+      }
+
+      if ((hadEntryChanges || hadBookChanges || hadDictChanges || hadActivityChanges) && onRemoteApplied) {
         await onRemoteApplied();
       }
 

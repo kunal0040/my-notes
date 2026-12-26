@@ -218,6 +218,64 @@ export async function onRequestPost(context) {
       dictQuery.all(),
     ]);
 
+    let mergedActivity = null;
+    try {
+      const userActRow = await env.DB.prepare("SELECT activity_json FROM users WHERE id = ?")
+        .bind(userId)
+        .first();
+      if (userActRow) {
+        let serverMap = {};
+        try {
+          const parsed = JSON.parse(userActRow.activity_json || "{}");
+          if (parsed && typeof parsed === "object") serverMap = parsed;
+        } catch {
+          serverMap = {};
+        }
+
+        const clientMap =
+          body?.activity_map && typeof body.activity_map === "object" && !Array.isArray(body.activity_map)
+            ? body.activity_map
+            : null;
+
+        const { results: deletedRows } = await env.DB.prepare(
+          "SELECT id FROM entries WHERE user_id = ? AND deleted_at IS NOT NULL UNION ALL SELECT id FROM books WHERE user_id = ? AND deleted_at IS NOT NULL"
+        )
+          .bind(userId, userId)
+          .all();
+        const deletedIds = new Set((deletedRows || []).map((r) => r.id));
+
+        const nextMap = {};
+        const mergeSource = (src) => {
+          if (!src || typeof src !== "object") return;
+          for (const [eid, days] of Object.entries(src)) {
+            if (!eid || deletedIds.has(eid) || !days || typeof days !== "object") continue;
+            if (!nextMap[eid]) nextMap[eid] = {};
+            for (const [dayKey, cnt] of Object.entries(days)) {
+              if (!/^\d{4}-\d{2}-\d{2}$/.test(dayKey)) continue;
+              const n = Math.max(0, Math.floor(Number(cnt) || 0));
+              if (n > 0) {
+                nextMap[eid][dayKey] = Math.max(nextMap[eid][dayKey] || 0, n);
+              }
+            }
+            if (Object.keys(nextMap[eid]).length === 0) delete nextMap[eid];
+          }
+        };
+
+        mergeSource(serverMap);
+        if (clientMap) mergeSource(clientMap);
+
+        const nextJson = JSON.stringify(nextMap);
+        if (clientMap || nextJson !== (userActRow.activity_json || "{}")) {
+          await env.DB.prepare("UPDATE users SET activity_json = ? WHERE id = ?")
+            .bind(nextJson, userId)
+            .run();
+        }
+        mergedActivity = nextMap;
+      }
+    } catch {
+      // Non-fatal if 0012_activity_sync.sql hasn't been applied yet
+    }
+
     const changes = (entryRows || []).map((row) => ({
       ...row,
       is_pinned: Boolean(row.is_pinned),
@@ -231,6 +289,7 @@ export async function onRequestPost(context) {
       changes,
       book_changes: (bookRows || []).map((b) => ({ ...b, is_pinned: Boolean(b.is_pinned) })),
       dictionary_changes: dictRows || [],
+      ...(mergedActivity ? { activity_map: mergedActivity } : {}),
     });
   } catch (err) {
     console.error("Sync error:", err);
