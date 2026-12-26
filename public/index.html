@@ -90,6 +90,7 @@
           <div class="sidebar-heading">
             <span id="sidebar-books-heading">Books</span>
             <span class="activity-right" style="gap:4px;">
+              <button id="btn-sidebar-add-book" type="button" class="dash-add-icon-btn" style="width:22px;height:22px;font-size:17px;" title="New Book" aria-label="New Book">+</button>
               <button id="btn-sidebar-books-search" type="button" class="icon-btn" style="padding:3px;min-width:24px;min-height:24px;" title="Search books &amp; pages" aria-label="Search books and pages">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
               </button>
@@ -115,9 +116,12 @@
         <div class="sidebar-section sidebar-scroll">
           <div class="sidebar-heading">
             <span id="sidebar-recent-heading">Recent</span>
-            <button id="btn-sidebar-recent-search" type="button" class="icon-btn" style="padding:3px;min-width:24px;min-height:24px;" title="Search recent notes" aria-label="Search recent notes">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            </button>
+            <span class="activity-right" style="gap:4px;">
+              <button id="btn-sidebar-add-note" type="button" class="dash-add-icon-btn" style="width:22px;height:22px;font-size:17px;" title="New Note" aria-label="New Note">+</button>
+              <button id="btn-sidebar-recent-search" type="button" class="icon-btn" style="padding:3px;min-width:24px;min-height:24px;" title="Search recent notes" aria-label="Search recent notes">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              </button>
+            </span>
           </div>
           <input id="sidebar-recent-search" type="search" class="input hidden" placeholder="Search recent notes…" autocomplete="off" style="margin-bottom:6px;padding:5px 8px;font-size:12.5px;" />
           <div id="recent-notes-list" class="sidebar-list"></div>
@@ -1008,9 +1012,11 @@
       </p>
       <div class="guest-logout-actions">
         <button id="btn-guest-logout-signup" type="button" class="btn btn-primary">Create Account (Save &amp; Sync)</button>
-        <button id="btn-guest-logout-download" type="button" class="btn btn-secondary hidden">Download My Notes (.zip)</button>
-        <button id="btn-guest-logout-clear" type="button" class="btn btn-ghost danger-text" style="color:#f87171;">Leave &amp; Clear Notes</button>
-        <button id="btn-guest-logout-leave" type="button" class="btn btn-ghost">Leave Guest Mode</button>
+        <button id="btn-guest-logout-download" type="button" class="btn btn-secondary hidden">Download My Notes (.txt)</button>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;">
+          <button id="btn-guest-logout-clear" type="button" class="btn btn-ghost danger-text" style="color:#f87171;flex:1;">Leave &amp; Clear Notes</button>
+          <button id="btn-guest-logout-leave" type="button" class="btn btn-ghost" style="flex:1;">Leave Guest Mode</button>
+        </div>
       </div>
     </div>
   </div>

@@ -137,6 +137,8 @@ const el = {
   sidebarBooksSearch: document.getElementById("sidebar-books-search"),
   sidebarBooksHeading: document.getElementById("sidebar-books-heading"),
   sidebarRecentHeading: document.getElementById("sidebar-recent-heading"),
+  btnSidebarAddBook: document.getElementById("btn-sidebar-add-book"),
+  btnSidebarAddNote: document.getElementById("btn-sidebar-add-note"),
   sidebarBooksList: document.getElementById("sidebar-books-list"),
   totalEntriesBadge: document.getElementById("total-entries-badge"),
   calendarHeatmap: document.getElementById("calendar-heatmap"),
@@ -916,13 +918,11 @@ function createBlankEntry(bookDefaults = {}) {
 function populateBookSelect() {
   const prev = el.entryBook.value;
   el.entryBook.innerHTML = `<option value="">Standalone Note (No Book)</option>`;
-  const visibleBooks = getVisibleBooks();
-  const currentBook = currentEntry && currentEntry.book_id ? books.find((b) => b.id === currentEntry.book_id) : null;
-  const selectBooks = currentBook && isBookLocked(currentBook) ? [...visibleBooks, currentBook] : visibleBooks;
+  const selectBooks = isLockerMode ? getLockedBooks() : getVisibleBooks();
   for (const b of selectBooks) {
     const opt = document.createElement("option");
     opt.value = b.id;
-    opt.textContent = isBookLocked(b) ? `🔒 ${b.title}` : `Book: ${b.title}`;
+    opt.textContent = `Book: ${b.title}`;
     el.entryBook.appendChild(opt);
   }
   if (currentEntry && currentEntry.book_id) {
@@ -1341,6 +1341,7 @@ function loadEntryIntoEditor(entry, { mode = "view" } = {}) {
   };
   el.entryDate.value = toLocalDatetimeInput(currentEntry.entry_date);
   el.entryTitle.value = currentEntry.title || "";
+  populateBookSelect();
   el.entryBook.value = currentEntry.book_id || "";
   el.entryChapterType.value = currentEntry.chapter_title === "Part" ? "Part" : "Chapter";
   el.entryChapterOrder.value = currentEntry.chapter_order ? String(currentEntry.chapter_order) : "1";
@@ -1486,8 +1487,6 @@ function clearDraftUnconfirmed(userId, entryId) {
 
 function recordSaveActivity(userId, entryId) {
   if (!entryId) return;
-  const book = currentEntry?.book_id ? books.find((b) => b.id === currentEntry.book_id) : null;
-  if (book && isBookLocked(book)) return;
   clearDraftUnconfirmed(userId, entryId);
   const todayKey = toLocalDayKey(new Date());
   if (!todayKey) return;
@@ -1806,6 +1805,13 @@ function renderBooksTree(container, query = "") {
       e.preventDefault();
       e.stopPropagation();
       openItemMenu(kebab, {
+        onAddPage: () => {
+          handleNewEntry({
+            book_id: b.id,
+            chapter_title: "Chapter",
+            chapter_order: allPages.length + 1,
+          });
+        },
         onPin: async () => {
           await saveBook({ ...b, is_pinned: !b.is_pinned }, getActiveUserId());
           await refreshDataFromDB();
@@ -2544,12 +2550,21 @@ async function lockBookById(bookId) {
   if (!ready) return;
   await saveBook({ ...book, description: setBookLockedDesc(book.description, true) }, getActiveUserId());
   await refreshDataFromDB();
+  if (!isLockerMode && currentEntry && currentEntry.book_id === bookId) {
+    openedFromNotePage = false;
+    const visible = getVisibleEntries();
+    if (visible.length > 0) loadEntryIntoEditor(visible[0], { mode: "view" });
+    else loadEntryIntoEditor(createBlankEntry(), { mode: "write" });
+    if (el.views.write.classList.contains("active")) {
+      switchView("dashboard");
+    }
+  }
   if (syncEngine) {
     await syncPendingAttachments();
     syncEngine.syncNow();
   }
   renderBooksView();
-  showToast(`"${book.title}" moved to Secret Locker.`);
+  showToast(`"${book.title}" moved to Private Locker.`);
 }
 
 async function lockEntryById(entryId) {
@@ -2562,12 +2577,21 @@ async function lockEntryById(entryId) {
     currentEntry = updated;
   }
   await refreshDataFromDB();
+  if (!isLockerMode && currentEntry && currentEntry.id === entryId) {
+    openedFromNotePage = false;
+    const visible = getVisibleEntries();
+    if (visible.length > 0) loadEntryIntoEditor(visible[0], { mode: "view" });
+    else loadEntryIntoEditor(createBlankEntry(), { mode: "write" });
+    if (el.views.write.classList.contains("active")) {
+      switchView("dashboard");
+    }
+  }
   if (syncEngine) {
     await syncPendingAttachments();
     syncEngine.syncNow();
   }
   renderBooksView();
-  showToast(`"${formatEntryDisplayTitle(updated)}" moved to Secret Locker.`);
+  showToast(`"${formatEntryDisplayTitle(updated)}" moved to Private Locker.`);
 }
 
 async function unlockBookById(bookId, { skipPrompt = false } = {}) {
@@ -4369,23 +4393,38 @@ function wireEvents() {
     showToast("Locker locked.");
   };
 
-  el.btnLockerNewNote?.addEventListener("click", async () => {
+  const openCreateLockedBookModal = () => {
+    if (!el.lockerNewBookModal) return;
+    el.lockerNewBookName.value = "";
+    el.lockerNewBookDesc.value = "";
+    el.lockerNewBookModal.classList.remove("hidden");
+    el.lockerNewBookName.focus();
+  };
+
+  const createNewLockedNote = async () => {
     const created = createBlankEntry();
     created.mood = setEntryLockedMood("", true);
     await saveEntry(created, getActiveUserId());
     await refreshDataFromDB();
     loadEntryIntoEditor(created, { mode: "write" });
     switchView("write");
+  };
+
+  el.btnLockerNewNote?.addEventListener("click", createNewLockedNote);
+  el.btnSidebarAddNote?.addEventListener("click", () => {
+    if (isLockerMode) createNewLockedNote();
+    else handleNewEntry();
+  });
+  el.btnSidebarAddBook?.addEventListener("click", () => {
+    if (isLockerMode) openCreateLockedBookModal();
+    else {
+      switchView("books");
+      el.newBookTitle.focus();
+    }
   });
 
   const closeLockerNewBookModal = () => el.lockerNewBookModal?.classList.add("hidden");
-  el.btnLockerNewBook?.addEventListener("click", () => {
-    if (!el.lockerNewBookModal) return;
-    el.lockerNewBookName.value = "";
-    el.lockerNewBookDesc.value = "";
-    el.lockerNewBookModal.classList.remove("hidden");
-    el.lockerNewBookName.focus();
-  });
+  el.btnLockerNewBook?.addEventListener("click", openCreateLockedBookModal);
   el.btnLockerNewBookClose?.addEventListener("click", closeLockerNewBookModal);
   el.btnLockerNewBookCancel?.addEventListener("click", closeLockerNewBookModal);
   el.lockerNewBookModal?.addEventListener("click", (e) => {
@@ -4407,7 +4446,7 @@ function wireEvents() {
       deleted_at: null,
     };
     await saveBook(newBook, uid);
-    recordEntryActivity(uid, newBook.id);
+    recordSaveActivity(uid, newBook.id);
     closeLockerNewBookModal();
     lockerSelectedBookId = newBook.id;
     await refreshDataFromDB();
