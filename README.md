@@ -19,12 +19,12 @@ Most note apps today feel cluttered, slow, or store your private thoughts in pla
 
 - **Offline-First Workspace:** Instant local reads and writes via IndexedDB with a Cache-First PWA shell and automatic background sync when online.
 - **End-to-End Encryption (E2EE):** Notes, books, titles, tags, and attachments are encrypted client-side with AES-256-GCM before syncing.
-- **Books, Chapters & Parts:** Organize standalone notes or multi-chapter Books, reorder pages, pin favorites, and lock private books behind a personal PIN.
+- **Books, Chapters & Parts:** Organize standalone notes or multi-chapter Books, reorder pages, pin favorites, and lock private books or notes inside the Secret Locker.
 - **Rich Writing Tools:** Ruled paper editor, dark & light themes, `#tags`, Personal Dictionary, Find & Replace, Voice-to-Text dictation, word/character/reading-time stats, and distraction-free fullscreen.
 - **Encrypted Media & Attachments:** Embed images and attach PDFs or documents encrypted per account.
 - **Activity Heatmap & Recovery:** Track daily writing activity across devices and recover deleted notes from Trash for up to 30 days.
 - **Ask AI & Sharing:** Query your active note with AI assistance, copy clean note text in one click, or generate isolated read-only share links.
-- **Guest Mode:** Start writing immediately without creating an account, with seamless upgrade & sync later.
+- **Guest Mode:** Try writing immediately without an account, clear local Guest data anytime, or sign up later to encrypt & sync.
 
 ---
 
@@ -45,7 +45,7 @@ Current release:
 
 **`V1.1`**
 
-Built on top of `V1` with smoother transitions, skeleton loading states, custom `404` page, separate Share & Copy actions, a compact mobile note menu, and Voice-to-Text dictation.
+Built on top of `V1` with the Secret Locker for locked books & notes, smoother transitions, skeleton loading states, custom `404` page, separate Share & Copy actions, a compact mobile note menu, and Voice-to-Text dictation.
 
 ---
 

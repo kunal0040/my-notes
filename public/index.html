@@ -153,9 +153,9 @@
                   <h2 id="dash-welcome" style="margin:4px 0 4px;font-size:26px;">Welcome</h2>
                   <p class="muted-text">Pick up where you left off, open a book index, or start a fresh page.</p>
                 </div>
-                <div class="entry-actions-right" style="flex-wrap:wrap;">
-                  <button id="dash-btn-new-note" type="button" class="btn btn-primary">+ New Note</button>
-                  <button id="dash-btn-new-book" type="button" class="btn btn-secondary">+ New Book</button>
+                <div class="entry-actions-right dash-hero-actions" style="flex-wrap:wrap;">
+                  <button id="dash-btn-new-note" type="button" class="btn btn-primary desktop-only">+ New Note</button>
+                  <button id="dash-btn-new-book" type="button" class="btn btn-secondary desktop-only">+ New Book</button>
                   <button id="dash-btn-settings" type="button" class="btn btn-ghost">Settings</button>
                   <button type="button" class="btn btn-ghost btn-sm btn-back-to-note hidden">← Back</button>
                 </div>
@@ -183,7 +183,10 @@
             <div class="dashboard-grid">
               <div class="settings-card">
                 <div class="entry-meta-row">
-                  <h2>Books &amp; Indexes</h2>
+                  <div class="dash-card-title-group">
+                    <h2>Books &amp; Indexes</h2>
+                    <button id="dash-btn-add-book-icon" type="button" class="dash-add-icon-btn mobile-only" title="New Book" aria-label="New Book">+</button>
+                  </div>
                   <button id="dash-btn-all-books" type="button" class="btn btn-ghost btn-sm">Manage Books →</button>
                 </div>
                 <div id="dash-books-list" class="lookup-results"></div>
@@ -191,7 +194,10 @@
 
               <div class="settings-card">
                 <div class="entry-meta-row">
-                  <h2>Recent Pages</h2>
+                  <div class="dash-card-title-group">
+                    <h2>Recent Pages</h2>
+                    <button id="dash-btn-add-note-icon" type="button" class="dash-add-icon-btn mobile-only" title="New Note" aria-label="New Note">+</button>
+                  </div>
                   <button id="dash-btn-all-lookup" type="button" class="btn btn-ghost btn-sm">All Notes →</button>
                 </div>
                 <div id="dash-recent-list" class="lookup-results"></div>
@@ -536,36 +542,15 @@
               <div id="dict-words-list" class="tag-chips" style="gap:6px;"></div>
             </div>
 
-            <!-- Locked Books (PIN Vault) -->
-            <div class="settings-card" id="settings-locked-books-card">
-              <h2>Locked Books (PIN Vault)</h2>
-              <p class="muted-text">Hide private books behind a 4–6 digit PIN. Locked books stay hidden from History and Activity until unlocked.</p>
-
-              <!-- Step 1: Set PIN if none exists -->
-              <div id="vault-setup" class="pin-form hidden">
-                <input id="vault-setup-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" class="input" placeholder="Create 4–6 digit PIN" />
-                <button id="btn-vault-set-pin" type="button" class="btn btn-primary">Set Vault PIN</button>
+            <!-- Secret Locker -->
+            <div class="settings-card" id="settings-locker-card">
+              <h2>🔒 Secret Locker</h2>
+              <p class="muted-text">Hide private books &amp; notes behind one shared passcode. Read and write safely inside the Locker while keeping them hidden everywhere else.</p>
+              <div class="inline-form" style="flex-wrap:wrap;gap:8px;margin-top:8px;">
+                <button id="btn-open-locker" type="button" class="btn btn-primary">Open Locker →</button>
+                <button id="btn-locker-change-passcode" type="button" class="btn btn-secondary">Set / Change Passcode</button>
               </div>
-
-              <!-- Step 2: Enter PIN to access Locked Books -->
-              <form id="vault-gate" class="pin-form hidden">
-                <input id="vault-gate-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" class="input" placeholder="Enter PIN to open" autocomplete="off" />
-                <button type="submit" class="btn btn-primary">Open Locked Books</button>
-              </form>
-
-              <!-- Step 3: Unlocked Vault Controls -->
-              <div id="vault-body" class="hidden" style="display:flex;flex-direction:column;gap:12px;margin-top:8px;">
-                <div class="inline-form">
-                  <select id="vault-lock-select" class="input" aria-label="Select a book to lock"></select>
-                  <button id="btn-vault-lock-book" type="button" class="btn btn-secondary">Lock Book</button>
-                </div>
-                <div id="vault-books-list" style="display:flex;flex-direction:column;gap:8px;"></div>
-                <div class="inline-form">
-                  <button id="btn-vault-close" type="button" class="btn btn-ghost btn-sm">Hide Locked Books</button>
-                </div>
-              </div>
-
-              <p id="vault-status-msg" class="muted-text"></p>
+              <p id="locker-settings-status" class="muted-text" style="margin-top:6px;"></p>
             </div>
 
             <!-- Deleted Notes (30-Day Trash) -->
@@ -630,6 +615,59 @@
             </div>
           </div>
         </section>
+        <!-- SECRET LOCKER VIEW -->
+        <section id="view-locker" class="view" aria-label="Secret Locker">
+          <div class="panel-container locker-container">
+            <div class="settings-card locker-hero">
+              <div class="entry-meta-row" style="flex-wrap:wrap;gap:12px;">
+                <div>
+                  <span class="landing-kicker">🔐 TOP SECRET LOCKER</span>
+                  <h2 style="margin:4px 0 4px;font-size:24px;">Shh… The Secret Locker</h2>
+                  <p id="locker-goofy-msg" class="muted-text" style="margin:0;">No snooping allowed. Locked tighter than your 2016 diary — even the AI can’t peek here.</p>
+                </div>
+                <div class="entry-actions-right" style="flex-wrap:wrap;">
+                  <button id="btn-locker-back" type="button" class="btn btn-ghost btn-sm">← Back</button>
+                  <button id="btn-locker-passcode" type="button" class="btn btn-secondary btn-sm">Change Passcode</button>
+                  <button id="btn-locker-unlock-all" type="button" class="btn btn-secondary btn-sm danger-text">Unlock All</button>
+                  <button id="btn-locker-lock-exit" type="button" class="btn btn-primary btn-sm">Lock &amp; Exit</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="locker-layout">
+              <aside class="settings-card locker-sidebar" aria-label="Locker Index">
+                <div class="locker-index-group">
+                  <div class="entry-meta-row" style="margin-bottom:6px;">
+                    <h3 style="margin:0;font-size:13.5px;text-transform:uppercase;letter-spacing:0.05em;color:var(--accent);">Locked Books</h3>
+                    <span id="locker-books-count" class="muted-badge">0</span>
+                  </div>
+                  <div id="locker-books-index" class="locker-index-list"></div>
+                </div>
+
+                <div class="locker-index-group" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border-subtle);">
+                  <div class="entry-meta-row" style="margin-bottom:6px;">
+                    <h3 style="margin:0;font-size:13.5px;text-transform:uppercase;letter-spacing:0.05em;color:var(--accent);">Locked Notes</h3>
+                    <span id="locker-notes-count" class="muted-badge">0</span>
+                  </div>
+                  <div id="locker-notes-index" class="locker-index-list"></div>
+                </div>
+              </aside>
+
+              <div class="settings-card locker-main">
+                <div id="locker-main-content">
+                  <div class="locker-empty-state">
+                    <div style="font-size:34px;margin-bottom:8px;">🕵️‍♂️🔒</div>
+                    <h3 style="margin:0 0 6px;">Vault’s Quiet</h3>
+                    <p class="muted-text" style="max-width:380px;margin:0 auto;">
+                      Pick a locked book or note from the left index to read &amp; write safely, or lock any book/note from its <strong>⋯</strong> menu.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
         <!-- LOCKED BOOK VIEW (PIN-Protected) -->
         <section id="view-locked-book" class="view" aria-label="Locked Book">
           <div class="books-layout">
@@ -916,6 +954,7 @@
       <div class="guest-logout-actions">
         <button id="btn-guest-logout-signup" type="button" class="btn btn-primary">Create Account (Save &amp; Sync)</button>
         <button id="btn-guest-logout-download" type="button" class="btn btn-secondary hidden">Download My Notes (.zip)</button>
+        <button id="btn-guest-logout-clear" type="button" class="btn btn-ghost danger-text" style="color:#f87171;">Leave &amp; Clear Notes</button>
         <button id="btn-guest-logout-leave" type="button" class="btn btn-ghost">Leave Guest Mode</button>
       </div>
     </div>
@@ -967,6 +1006,24 @@
         <button id="btn-mic-allow" type="button" class="btn btn-primary">Allow Microphone</button>
         <button id="btn-mic-cancel" type="button" class="btn btn-ghost btn-sm">Not Now</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Centered Glass Locker Passcode / Auth Modal -->
+  <div id="locker-auth-modal" class="lock-screen hidden" role="dialog" aria-modal="true" aria-labelledby="locker-auth-title">
+    <div class="lock-card glass-modal" style="max-width: 400px; text-align: left;">
+      <div class="entry-meta-row">
+        <h2 id="locker-auth-title" style="margin:0;font-size:18px;">🔐 Enter Locker Passcode</h2>
+        <button id="btn-locker-auth-close" type="button" class="icon-btn" aria-label="Close">✕</button>
+      </div>
+      <p id="locker-auth-desc" class="muted-text" style="margin:6px 0 8px;line-height:1.45;"></p>
+      <form id="locker-auth-form" class="lock-form" style="margin-top:4px;">
+        <input id="locker-auth-old-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" class="input hidden" placeholder="Current 4–6 digit passcode" autocomplete="off" />
+        <input id="locker-auth-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" class="input" placeholder="4–6 digit passcode" autocomplete="off" />
+        <input id="locker-auth-password" type="password" class="input hidden" placeholder="Account password" autocomplete="current-password" />
+        <button id="btn-locker-auth-submit" type="submit" class="btn btn-primary">Unlock</button>
+      </form>
+      <p id="locker-auth-error" class="error-text" aria-live="polite" style="margin:4px 0 0;"></p>
     </div>
   </div>
 

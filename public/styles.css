@@ -2211,11 +2211,13 @@ body.fullscreen-mode .paper-sheet {
   .mobile-nav-btn {
     position: relative;
     flex: 1;
+    height: 100%;
+    padding-top: 6px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 2px;
+    gap: 3px;
     border: none;
     background: transparent;
     color: var(--text-muted);
@@ -2228,9 +2230,9 @@ body.fullscreen-mode .paper-sheet {
   .mobile-nav-btn::before {
     content: "";
     position: absolute;
-    top: 0;
-    width: 24px;
-    height: 2.5px;
+    top: 2px;
+    width: 28px;
+    height: 3px;
     border-radius: 999px;
     background: var(--accent);
     opacity: 0;
@@ -2253,16 +2255,125 @@ body.fullscreen-mode .paper-sheet {
   }
 
   .mobile-nav-btn.active .nav-icon {
-    transform: translateY(-1px) scale(1.06);
+    transform: scale(1.05);
   }
 
   .desktop-note-action {
     display: none !important;
   }
 
+  .dash-hero-actions {
+    width: 100%;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .dash-card-title-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .dash-card-title-group h2 {
+    margin: 0;
+  }
+
+  .dash-add-icon-btn {
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border-radius: 7px;
+    border: 1px solid var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform 0.14s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .dash-add-icon-btn:active {
+    transform: scale(0.9);
+  }
+
   .nav-icon {
     font-size: 16px;
     line-height: 1;
+  }
+}
+
+/* Secret Locker View */
+.locker-container {
+  max-width: 1060px;
+}
+
+.locker-hero {
+  border-color: rgba(45, 212, 191, 0.28);
+  background: linear-gradient(135deg, rgba(45, 212, 191, 0.08), rgba(15, 23, 42, 0.55));
+}
+
+[data-theme="light"] .locker-hero {
+  background: linear-gradient(135deg, rgba(13, 148, 136, 0.08), rgba(255, 255, 255, 0.85));
+}
+
+.locker-layout {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.locker-sidebar {
+  padding: 14px;
+}
+
+.locker-index-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.locker-index-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--bg-muted);
+  border: 1px solid var(--border-subtle);
+  cursor: pointer;
+  transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.locker-index-item:hover,
+.locker-index-item.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.locker-index-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.locker-empty-state {
+  text-align: center;
+  padding: 40px 16px;
+}
+
+@media (max-width: 767px) {
+  .locker-layout {
+    grid-template-columns: 1fr;
   }
 }
 

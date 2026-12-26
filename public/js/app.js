@@ -87,6 +87,7 @@ const el = {
     books: document.getElementById("view-books"),
     archive: document.getElementById("view-archive"),
     settings: document.getElementById("view-settings"),
+    locker: document.getElementById("view-locker"),
     lockedBook: document.getElementById("view-locked-book"),
     login: document.getElementById("view-login"),
     shared: document.getElementById("view-shared"),
@@ -116,6 +117,8 @@ const el = {
   dashBtnActivity: document.getElementById("dash-btn-activity"),
   dashBtnNewNote: document.getElementById("dash-btn-new-note"),
   dashBtnNewBook: document.getElementById("dash-btn-new-book"),
+  dashBtnAddNoteIcon: document.getElementById("dash-btn-add-note-icon"),
+  dashBtnAddBookIcon: document.getElementById("dash-btn-add-book-icon"),
   dashBtnSettings: document.getElementById("dash-btn-settings"),
   dashBtnAllBooks: document.getElementById("dash-btn-all-books"),
   dashBtnAllLookup: document.getElementById("dash-btn-all-lookup"),
@@ -236,18 +239,30 @@ const el = {
   dictAddForm: document.getElementById("dict-add-form"),
   dictAddInput: document.getElementById("dict-add-input"),
   dictWordsList: document.getElementById("dict-words-list"),
-  // Locked Books (PIN Vault)
-  vaultSetup: document.getElementById("vault-setup"),
-  vaultSetupPin: document.getElementById("vault-setup-pin"),
-  btnVaultSetPin: document.getElementById("btn-vault-set-pin"),
-  vaultGate: document.getElementById("vault-gate"),
-  vaultGatePin: document.getElementById("vault-gate-pin"),
-  vaultBody: document.getElementById("vault-body"),
-  vaultLockSelect: document.getElementById("vault-lock-select"),
-  btnVaultLockBook: document.getElementById("btn-vault-lock-book"),
-  vaultBooksList: document.getElementById("vault-books-list"),
-  btnVaultClose: document.getElementById("btn-vault-close"),
-  vaultStatusMsg: document.getElementById("vault-status-msg"),
+  // Secret Locker
+  btnOpenLocker: document.getElementById("btn-open-locker"),
+  btnLockerChangePasscode: document.getElementById("btn-locker-change-passcode"),
+  lockerSettingsStatus: document.getElementById("locker-settings-status"),
+  lockerGoofyMsg: document.getElementById("locker-goofy-msg"),
+  btnLockerBack: document.getElementById("btn-locker-back"),
+  btnLockerPasscode: document.getElementById("btn-locker-passcode"),
+  btnLockerUnlockAll: document.getElementById("btn-locker-unlock-all"),
+  btnLockerLockExit: document.getElementById("btn-locker-lock-exit"),
+  lockerBooksCount: document.getElementById("locker-books-count"),
+  lockerNotesCount: document.getElementById("locker-notes-count"),
+  lockerBooksIndex: document.getElementById("locker-books-index"),
+  lockerNotesIndex: document.getElementById("locker-notes-index"),
+  lockerMainContent: document.getElementById("locker-main-content"),
+  lockerAuthModal: document.getElementById("locker-auth-modal"),
+  lockerAuthTitle: document.getElementById("locker-auth-title"),
+  lockerAuthDesc: document.getElementById("locker-auth-desc"),
+  lockerAuthForm: document.getElementById("locker-auth-form"),
+  lockerAuthOldPin: document.getElementById("locker-auth-old-pin"),
+  lockerAuthPin: document.getElementById("locker-auth-pin"),
+  lockerAuthPassword: document.getElementById("locker-auth-password"),
+  btnLockerAuthSubmit: document.getElementById("btn-locker-auth-submit"),
+  btnLockerAuthClose: document.getElementById("btn-locker-auth-close"),
+  lockerAuthError: document.getElementById("locker-auth-error"),
   // Deleted Notes (30-Day Trash)
   trashGate: document.getElementById("trash-gate"),
   trashGatePassword: document.getElementById("trash-gate-password"),
@@ -379,6 +394,7 @@ const el = {
   btnGuestLogoutClose: document.getElementById("btn-guest-logout-close"),
   btnGuestLogoutSignup: document.getElementById("btn-guest-logout-signup"),
   btnGuestLogoutDownload: document.getElementById("btn-guest-logout-download"),
+  btnGuestLogoutClear: document.getElementById("btn-guest-logout-clear"),
   btnGuestLogoutLeave: document.getElementById("btn-guest-logout-leave"),
 };
 
@@ -597,6 +613,15 @@ function setBookLockedDesc(desc, locked) {
   return locked ? `${LOCK_PREFIX}${clean}` : clean;
 }
 
+function isEntryLocked(entry) {
+  return Boolean(entry && typeof entry.mood === "string" && entry.mood.startsWith(LOCK_PREFIX));
+}
+
+function setEntryLockedMood(mood, locked) {
+  const clean = typeof mood === "string" && mood.startsWith(LOCK_PREFIX) ? mood.slice(LOCK_PREFIX.length) : (mood || "");
+  return locked ? `${LOCK_PREFIX}${clean}` : clean;
+}
+
 function getVisibleBooks() {
   return books.filter((b) => !isBookLocked(b));
 }
@@ -605,10 +630,16 @@ function getLockedBooks() {
   return books.filter((b) => isBookLocked(b));
 }
 
+function getLockedEntries() {
+  return entries.filter((e) => isEntryLocked(e) && !e.book_id);
+}
+
 function getVisibleEntries() {
   const activeBookIds = new Set(books.map((b) => b.id));
   const lockedIds = new Set(getLockedBooks().map((b) => b.id));
-  return entries.filter((e) => !e.book_id || (activeBookIds.has(e.book_id) && !lockedIds.has(e.book_id)));
+  return entries.filter(
+    (e) => !isEntryLocked(e) && (!e.book_id || (activeBookIds.has(e.book_id) && !lockedIds.has(e.book_id)))
+  );
 }
 
 function updateEditingHeaderState() {
@@ -631,6 +662,9 @@ function switchView(name, { updateUrl = true } = {}) {
   el.html.classList.remove("is-landing-boot", "is-share-boot");
   if (name !== "about" && name !== "privacy") {
     lastNonInfoView = name;
+  }
+  if (name === "locker" && !vaultUnlocked) {
+    name = "dashboard";
   }
   for (const [key, section] of Object.entries(el.views)) {
     section.classList.toggle("active", key === name);
@@ -677,6 +711,7 @@ function switchView(name, { updateUrl = true } = {}) {
     });
   }
   if (name === "books") renderBooksView();
+  if (name === "locker") renderLockerView();
   if (name === "lockedBook") renderLockedBookView();
 }
 
@@ -1632,7 +1667,7 @@ document.addEventListener("click", (e) => {
   }
 });
 
-function openItemMenu(anchorBtn, { onAddPage, onPin, pinLabel, onRename, onLock, onDownload, onExportMd, onDelete }) {
+function openItemMenu(anchorBtn, { onAddPage, onPin, pinLabel, onRename, onLock, lockLabel, onDownload, onExportMd, onDelete }) {
   closeKebabMenu();
   const rect = anchorBtn.getBoundingClientRect();
   const menu = document.createElement("div");
@@ -1642,7 +1677,7 @@ function openItemMenu(anchorBtn, { onAddPage, onPin, pinLabel, onRename, onLock,
   if (onAddPage) items.push({ label: "Add Page", fn: onAddPage });
   if (onPin) items.push({ label: pinLabel || "Pin", fn: onPin });
   if (onRename) items.push({ label: "Rename", fn: onRename });
-  if (onLock) items.push({ label: "Lock Book", fn: onLock });
+  if (onLock) items.push({ label: lockLabel || "Lock Book", fn: onLock });
   if (onDownload) items.push({ label: onExportMd ? "Download .zip" : "Download", fn: onDownload });
   if (onExportMd) items.push({ label: "Export .md", fn: onExportMd });
   if (onDelete) items.push({ label: "Delete", fn: onDelete, danger: true });
@@ -1732,6 +1767,8 @@ function renderBooksTree(container, query = "") {
           renderBooksView();
           if (syncEngine) syncEngine.scheduleRealtimeSync();
         },
+        onLock: () => lockBookById(b.id),
+        lockLabel: "Lock Book",
         onDownload: () => exportBookZip(b, bookPages),
         onDelete: () => {
           showDeleteConfirmModal({
@@ -2041,6 +2078,8 @@ function makeSidebarEntryBtn(entry) {
         const fresh = (await getEntry(entry.id)) || entry;
         downloadSingleEntryMd(fresh);
       },
+      onLock: !entry.book_id ? () => lockEntryById(entry.id) : null,
+      lockLabel: "Lock Note",
       onDelete: () => handleDeleteEntry(entry.id),
     });
   });
@@ -2305,95 +2344,399 @@ async function renderTrashNotes() {
   }
 }
 
+let lockerSelectedBookId = null;
+
+const LOCKER_GOOFY_LINES = [
+  "No snooping allowed. Locked tighter than your 2016 diary — even the AI can’t peek here.",
+  "Shh… secret thoughts only. Nosy shoulder-surfers hate this one simple trick.",
+  "Welcome to the vault. Your secrets are safe, encrypted, and slightly dramatic.",
+  "Nothing to see here, officer. Just totally normal, definitely-not-secret notes.",
+];
+
 function updateVaultUI() {
-  if (!el.vaultSetup) return;
+  if (!el.lockerSettingsStatus) return;
   const hasPin = Boolean(getPinHash());
-  el.vaultStatusMsg.textContent = "";
-
-  if (!hasPin) {
-    el.vaultSetup.classList.remove("hidden");
-    el.vaultGate.classList.add("hidden");
-    el.vaultBody.classList.add("hidden");
-    return;
-  }
-
-  el.vaultSetup.classList.add("hidden");
-  if (!vaultUnlocked) {
-    el.vaultGate.classList.remove("hidden");
-    el.vaultBody.classList.add("hidden");
-    return;
-  }
-
-  el.vaultGate.classList.add("hidden");
-  el.vaultBody.classList.remove("hidden");
-
-  const unlocked = getVisibleBooks();
-  el.vaultLockSelect.innerHTML = "";
-  if (unlocked.length === 0) {
-    const opt = document.createElement("option");
-    opt.value = "";
-    opt.textContent = "No unlocked books available";
-    el.vaultLockSelect.appendChild(opt);
-    el.btnVaultLockBook.disabled = true;
-  } else {
-    el.btnVaultLockBook.disabled = false;
-    for (const b of unlocked) {
-      const opt = document.createElement("option");
-      opt.value = b.id;
-      opt.textContent = b.title;
-      el.vaultLockSelect.appendChild(opt);
-    }
-  }
-
-  const locked = getLockedBooks();
-  el.vaultBooksList.innerHTML = "";
-  if (locked.length === 0) {
-    el.vaultBooksList.innerHTML = `<p class="muted-text" style="margin:0;font-size:12.5px;">No locked books yet. Select a book above to lock it.</p>`;
-  } else {
-    for (const book of locked) {
-      const pageCount = getSortedBookPages(book.id).length;
-      const row = document.createElement("div");
-      row.className = "book-chapter-row";
-      row.style.cursor = "default";
-      row.innerHTML = `
-        <div>
-          <strong>🔒 ${escapeHtml(book.title)}</strong>
-          <div class="sidebar-entry-date">${pageCount} ${pageCount === 1 ? "page" : "pages"}</div>
-        </div>
-        <div class="entry-actions-right" style="flex-wrap:wrap;">
-          <button type="button" class="btn btn-primary btn-sm vault-open-btn">Open</button>
-          <button type="button" class="btn btn-ghost btn-sm vault-unlock-btn">Unlock</button>
-          <button type="button" class="btn btn-ghost btn-sm danger-text vault-del-btn">Delete</button>
-        </div>
-      `;
-      row.querySelector(".vault-open-btn").addEventListener("click", () => {
-        openLockedBookId = book.id;
-        switchView("lockedBook");
-      });
-      row.querySelector(".vault-unlock-btn").addEventListener("click", async () => {
-        await unlockBookById(book.id);
-      });
-      row.querySelector(".vault-del-btn").addEventListener("click", () => {
-        openLockedBookId = book.id;
-        switchView("lockedBook");
-        openLockedAction("delete");
-      });
-      el.vaultBooksList.appendChild(row);
-    }
-  }
+  const lockedCount = getLockedBooks().length + getLockedEntries().length;
+  el.lockerSettingsStatus.textContent = hasPin
+    ? `${lockedCount} locked ${lockedCount === 1 ? "item" : "items"} stored in your Locker.`
+    : "No Locker passcode set yet. Set a 4–6 digit passcode to start locking notes & books.";
 }
 
-async function unlockBookById(bookId) {
+function openLockerAuthModal({
+  mode = "verify",
+  title = "🔐 Enter Locker Passcode",
+  desc = "",
+  submitLabel = "Unlock",
+} = {}) {
+  return new Promise((resolve) => {
+    if (!el.lockerAuthModal) {
+      resolve(false);
+      return;
+    }
+    el.lockerAuthTitle.textContent = title;
+    el.lockerAuthDesc.textContent = desc;
+    el.lockerAuthError.textContent = "";
+    el.lockerAuthOldPin.value = "";
+    el.lockerAuthPin.value = "";
+    el.lockerAuthPassword.value = "";
+
+    el.lockerAuthOldPin.classList.toggle("hidden", mode !== "change");
+    el.lockerAuthPin.placeholder =
+      mode === "set" || mode === "change" ? "New 4–6 digit passcode" : "Enter 4–6 digit passcode";
+    const needsPwd = mode === "unlockAll" && Boolean(getSession());
+    el.lockerAuthPassword.classList.toggle("hidden", !needsPwd);
+    el.btnLockerAuthSubmit.textContent = submitLabel;
+    el.lockerAuthModal.classList.remove("hidden");
+    (mode === "change" ? el.lockerAuthOldPin : el.lockerAuthPin).focus();
+
+    const finish = (ok) => {
+      el.lockerAuthModal.classList.add("hidden");
+      el.lockerAuthForm.onsubmit = null;
+      el.btnLockerAuthClose.onclick = null;
+      resolve(ok);
+    };
+
+    el.btnLockerAuthClose.onclick = () => finish(false);
+    el.lockerAuthForm.onsubmit = async (e) => {
+      e.preventDefault();
+      el.lockerAuthError.textContent = "";
+      const pin = el.lockerAuthPin.value.trim();
+
+      if (mode === "set") {
+        if (!/^\d{4,6}$/.test(pin)) {
+          el.lockerAuthError.textContent = "Passcode must be 4 to 6 digits.";
+          return;
+        }
+        localStorage.setItem("notepad_pin_hash", await hashPin(pin));
+        updateVaultUI();
+        finish(true);
+        return;
+      }
+
+      const waitSec = getPinCooldownRemaining();
+      if (waitSec > 0) {
+        el.lockerAuthError.textContent = `Too many wrong passcodes. Wait ${waitSec}s.`;
+        return;
+      }
+
+      const storedHash = getPinHash();
+      const checkPin = mode === "change" ? el.lockerAuthOldPin.value.trim() : pin;
+      if (!(await verifyPin(checkPin, storedHash))) {
+        const lockSec = recordPinFailure();
+        el.lockerAuthError.textContent =
+          lockSec > 0 ? `Too many wrong passcodes. Locked for ${lockSec}s.` : "Incorrect passcode.";
+        return;
+      }
+      clearPinFailures();
+
+      if (mode === "change") {
+        if (!/^\d{4,6}$/.test(pin)) {
+          el.lockerAuthError.textContent = "New passcode must be 4 to 6 digits.";
+          return;
+        }
+        localStorage.setItem("notepad_pin_hash", await hashPin(pin));
+        updateVaultUI();
+        showToast("Locker passcode updated.");
+        finish(true);
+        return;
+      }
+
+      if (!storedHash.startsWith("pbkdf2:v1:")) {
+        localStorage.setItem("notepad_pin_hash", await hashPin(checkPin));
+      }
+
+      if (mode === "unlockAll" && needsPwd) {
+        const pwd = el.lockerAuthPassword.value;
+        if (!pwd) {
+          el.lockerAuthError.textContent = "Account password is required to unlock all.";
+          return;
+        }
+        try {
+          await verifyUserPassword(pwd);
+        } catch (err) {
+          el.lockerAuthError.textContent = err.message || "Incorrect account password.";
+          return;
+        }
+      }
+
+      finish(true);
+    };
+  });
+}
+
+async function ensureLockerPasscode() {
+  if (getPinHash()) return true;
+  return openLockerAuthModal({
+    mode: "set",
+    title: "🔐 Set Locker Passcode",
+    desc: "Create one shared 4–6 digit passcode for all your locked books and notes.",
+    submitLabel: "Save Passcode",
+  });
+}
+
+async function lockBookById(bookId) {
   const book = books.find((b) => b.id === bookId);
   if (!book) return;
+  const ready = await ensureLockerPasscode();
+  if (!ready) return;
+  await saveBook({ ...book, description: setBookLockedDesc(book.description, true) }, getActiveUserId());
+  await refreshDataFromDB();
+  if (syncEngine) {
+    await syncPendingAttachments();
+    syncEngine.syncNow();
+  }
+  renderBooksView();
+  showToast(`"${book.title}" moved to Secret Locker.`);
+}
+
+async function lockEntryById(entryId) {
+  const fresh = (await getEntry(entryId)) || entries.find((e) => e.id === entryId);
+  if (!fresh) return;
+  const ready = await ensureLockerPasscode();
+  if (!ready) return;
+  const updated = await saveEntry({ ...fresh, mood: setEntryLockedMood(fresh.mood, true) }, getActiveUserId());
+  if (currentEntry && currentEntry.id === updated.id) {
+    currentEntry = updated;
+  }
+  await refreshDataFromDB();
+  if (syncEngine) {
+    await syncPendingAttachments();
+    syncEngine.syncNow();
+  }
+  renderBooksView();
+  showToast(`"${formatEntryDisplayTitle(updated)}" moved to Secret Locker.`);
+}
+
+async function unlockBookById(bookId, { skipPrompt = false } = {}) {
+  const book = books.find((b) => b.id === bookId);
+  if (!book) return;
+  if (!skipPrompt && getPinHash()) {
+    const ok = await openLockerAuthModal({
+      mode: "verify",
+      title: "🔓 Unlock Book",
+      desc: `Enter your Locker passcode to unhide "${book.title}".`,
+      submitLabel: "Unlock Book",
+    });
+    if (!ok) return;
+  }
   await saveBook({ ...book, description: setBookLockedDesc(book.description, false) }, getActiveUserId());
+  if (lockerSelectedBookId === bookId) lockerSelectedBookId = null;
   await refreshDataFromDB();
   if (syncEngine) syncEngine.syncNow();
-  showToast(`"${book.title}" unlocked and synced to History & Activity.`);
-  if (el.views.lockedBook.classList.contains("active")) {
-    openLockedBookId = null;
-    openBookId = book.id;
-    switchView("books");
+  renderLockerView();
+  showToast(`"${book.title}" unlocked and restored.`);
+}
+
+async function unlockEntryById(entryId, { skipPrompt = false } = {}) {
+  const fresh = (await getEntry(entryId)) || entries.find((e) => e.id === entryId);
+  if (!fresh) return;
+  if (!skipPrompt && getPinHash()) {
+    const ok = await openLockerAuthModal({
+      mode: "verify",
+      title: "🔓 Unlock Note",
+      desc: `Enter your Locker passcode to unhide "${formatEntryDisplayTitle(fresh)}".`,
+      submitLabel: "Unlock Note",
+    });
+    if (!ok) return;
+  }
+  const updated = await saveEntry({ ...fresh, mood: setEntryLockedMood(fresh.mood, false) }, getActiveUserId());
+  if (currentEntry && currentEntry.id === updated.id) {
+    currentEntry = updated;
+  }
+  await refreshDataFromDB();
+  if (syncEngine) syncEngine.syncNow();
+  renderLockerView();
+  showToast(`"${formatEntryDisplayTitle(updated)}" unlocked and restored.`);
+}
+
+async function unlockAllLocked() {
+  const lockedBooks = getLockedBooks();
+  const lockedNotes = getLockedEntries();
+  if (lockedBooks.length === 0 && lockedNotes.length === 0) {
+    showToast("Locker is already empty.");
+    return;
+  }
+  const ok = await openLockerAuthModal({
+    mode: "unlockAll",
+    title: "🔓 Unlock Everything",
+    desc: getSession()
+      ? "Enter BOTH your Locker passcode and your account password to unlock all locked books and notes."
+      : "Enter your Locker passcode to unlock all locked books and notes.",
+    submitLabel: "Unlock All",
+  });
+  if (!ok) return;
+  const uid = getActiveUserId();
+  for (const b of lockedBooks) {
+    await saveBook({ ...b, description: setBookLockedDesc(b.description, false) }, uid);
+  }
+  for (const e of lockedNotes) {
+    await saveEntry({ ...e, mood: setEntryLockedMood(e.mood, false) }, uid);
+  }
+  lockerSelectedBookId = null;
+  await refreshDataFromDB();
+  if (syncEngine) syncEngine.syncNow();
+  renderLockerView();
+  showToast("All locked books & notes unlocked!");
+}
+
+function renderLockerView() {
+  if (!el.lockerBooksIndex || !el.lockerNotesIndex || !el.lockerMainContent) return;
+  if (el.lockerGoofyMsg) {
+    el.lockerGoofyMsg.textContent =
+      LOCKER_GOOFY_LINES[Math.floor(Math.random() * LOCKER_GOOFY_LINES.length)];
+  }
+  const lockedBooks = getLockedBooks();
+  const lockedNotes = getLockedEntries();
+  el.lockerBooksCount.textContent = String(lockedBooks.length);
+  el.lockerNotesCount.textContent = String(lockedNotes.length);
+
+  el.lockerBooksIndex.innerHTML = "";
+  if (lockedBooks.length === 0) {
+    el.lockerBooksIndex.innerHTML = `<p class="muted-text" style="font-size:12px;margin:2px 0;">No locked books.</p>`;
+  } else {
+    for (const book of lockedBooks) {
+      const row = document.createElement("div");
+      row.className = `locker-index-item${lockerSelectedBookId === book.id ? " active" : ""}`;
+      const pages = getSortedBookPages(book.id);
+      row.innerHTML = `
+        <span class="locker-index-title">🔒 ${escapeHtml(book.title)} <span class="muted-badge">${pages.length}</span></span>
+      `;
+      row.addEventListener("click", () => {
+        lockerSelectedBookId = book.id;
+        renderLockerView();
+      });
+      const kebab = document.createElement("button");
+      kebab.type = "button";
+      kebab.className = "kebab-btn";
+      kebab.textContent = "⋯";
+      kebab.title = "Locked book options";
+      kebab.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openItemMenu(kebab, {
+          onAddPage: () => {
+            handleNewEntry({
+              book_id: book.id,
+              chapter_title: "Chapter",
+              chapter_order: pages.length + 1,
+            });
+          },
+          onLock: () => unlockBookById(book.id),
+          lockLabel: "Unlock Book",
+          onDownload: () => exportBookZip(book, pages),
+          onDelete: () => {
+            showDeleteConfirmModal({
+              title: `Delete Locked Book "${book.title}"?`,
+              message: "This will move the locked book and its pages to Trash.",
+              onDownload: () => exportBookZip(book, pages),
+              onDelete: async () => {
+                const uid = getActiveUserId();
+                await softDeleteBook(book.id, uid);
+                for (const p of pages) await softDeleteEntry(p.id, uid);
+                if (lockerSelectedBookId === book.id) lockerSelectedBookId = null;
+                await refreshDataFromDB();
+                renderLockerView();
+                if (syncEngine) syncEngine.syncNow();
+              },
+            });
+          },
+        });
+      });
+      row.appendChild(kebab);
+      el.lockerBooksIndex.appendChild(row);
+    }
+  }
+
+  el.lockerNotesIndex.innerHTML = "";
+  if (lockedNotes.length === 0) {
+    el.lockerNotesIndex.innerHTML = `<p class="muted-text" style="font-size:12px;margin:2px 0;">No locked notes.</p>`;
+  } else {
+    for (const note of lockedNotes) {
+      const row = document.createElement("div");
+      row.className = "locker-index-item";
+      row.innerHTML = `<span class="locker-index-title">🔒 ${escapeHtml(formatEntryDisplayTitle(note))}</span>`;
+      row.addEventListener("click", async () => {
+        const fresh = (await getEntry(note.id)) || note;
+        loadEntryIntoEditor(fresh, { mode: "view" });
+        switchView("write");
+      });
+      const kebab = document.createElement("button");
+      kebab.type = "button";
+      kebab.className = "kebab-btn";
+      kebab.textContent = "⋯";
+      kebab.title = "Locked note options";
+      kebab.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openItemMenu(kebab, {
+          onLock: () => unlockEntryById(note.id),
+          lockLabel: "Unlock Note",
+          onDownload: async () => downloadSingleEntryMd((await getEntry(note.id)) || note),
+          onDelete: () => handleDeleteEntry(note.id),
+        });
+      });
+      row.appendChild(kebab);
+      el.lockerNotesIndex.appendChild(row);
+    }
+  }
+
+  // Right pane: show selected locked book's pages, or default Locker welcome
+  const activeBook = lockedBooks.find((b) => b.id === lockerSelectedBookId) || null;
+  if (!activeBook) {
+    el.lockerMainContent.innerHTML = `
+      <div class="locker-empty-state">
+        <div style="font-size:34px;margin-bottom:8px;">🕵️‍♂️🔒</div>
+        <h3 style="margin:0 0 6px;">Vault’s Quiet</h3>
+        <p class="muted-text" style="max-width:380px;margin:0 auto;">
+          Pick a locked book or note from the left index to read &amp; write safely, or lock any book/note from its <strong>⋯</strong> menu.
+        </p>
+      </div>
+    `;
+    return;
+  }
+
+  const pages = getSortedBookPages(activeBook.id);
+  el.lockerMainContent.innerHTML = `
+    <div class="entry-meta-row" style="margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+      <div>
+        <h3 style="margin:0;font-size:20px;">🔒 ${escapeHtml(activeBook.title)}</h3>
+        <p class="muted-text" style="margin:2px 0 0;font-size:12.5px;">${pages.length} ${pages.length === 1 ? "page" : "pages"} · Still locked &amp; hidden outside Locker</p>
+      </div>
+      <div class="entry-actions-right" style="flex-wrap:wrap;">
+        <button type="button" id="locker-book-add-page" class="btn btn-primary btn-sm">+ Add Page</button>
+        <button type="button" id="locker-book-unlock" class="btn btn-secondary btn-sm">Unlock Book</button>
+      </div>
+    </div>
+    <div id="locker-book-pages" class="book-chapters-list"></div>
+  `;
+  el.lockerMainContent.querySelector("#locker-book-add-page")?.addEventListener("click", () => {
+    handleNewEntry({
+      book_id: activeBook.id,
+      chapter_title: "Chapter",
+      chapter_order: pages.length + 1,
+    });
+  });
+  el.lockerMainContent.querySelector("#locker-book-unlock")?.addEventListener("click", () => {
+    unlockBookById(activeBook.id);
+  });
+
+  const pagesEl = el.lockerMainContent.querySelector("#locker-book-pages");
+  if (pages.length === 0) {
+    pagesEl.innerHTML = `<p class="muted-text">No pages yet. Click + Add Page to write inside this locked book.</p>`;
+  } else {
+    pages.forEach((p, idx) => {
+      const chRow = document.createElement("div");
+      chRow.className = "book-chapter-row";
+      const label = p.title || `${p.chapter_title === "Part" ? "Part" : "Chapter"} ${p.chapter_order || idx + 1}`;
+      chRow.innerHTML = `
+        <span>${escapeHtml(label)}</span>
+        <span class="sidebar-entry-date">${formatDisplayDate(p.entry_date)}</span>
+      `;
+      chRow.addEventListener("click", async () => {
+        const fresh = (await getEntry(p.id)) || p;
+        loadEntryIntoEditor(fresh, { mode: "view" });
+        switchView("write");
+      });
+      pagesEl.appendChild(chRow);
+    });
   }
 }
 
@@ -2657,10 +3000,13 @@ function wireEvents() {
   el.btnDashboardTop.addEventListener("click", () => switchView("dashboard"));
   el.btnBooksTop.addEventListener("click", () => switchView("books"));
   el.dashBtnNewNote.addEventListener("click", () => handleNewEntry());
-  el.dashBtnNewBook.addEventListener("click", () => {
+  el.dashBtnAddNoteIcon?.addEventListener("click", () => handleNewEntry());
+  const openNewBookFromDash = () => {
     switchView("books");
     el.newBookTitle.focus();
-  });
+  };
+  el.dashBtnNewBook.addEventListener("click", openNewBookFromDash);
+  el.dashBtnAddBookIcon?.addEventListener("click", openNewBookFromDash);
   el.dashBtnSettings.addEventListener("click", () => switchView("settings"));
   el.dashBtnAllBooks.addEventListener("click", () => switchView("books"));
   el.dashBtnAllLookup.addEventListener("click", () => switchView("archive"));
@@ -3772,6 +4118,14 @@ function wireEvents() {
     await exportAllZip();
     showToast("Guest notes backup downloaded!");
   });
+  el.btnGuestLogoutClear?.addEventListener("click", async () => {
+    el.guestLogoutModal?.classList.add("hidden");
+    const uid = getActiveUserId();
+    await clearUserData(uid);
+    try { localStorage.removeItem(`notepad_activity_${uid}`); } catch {}
+    await performLogout();
+    showToast("Guest notes cleared.");
+  });
   el.btnGuestLogoutLeave?.addEventListener("click", async () => {
     el.guestLogoutModal?.classList.add("hidden");
     await performLogout();
@@ -3877,45 +4231,52 @@ function wireEvents() {
     }
   });
 
-  // Locked Books (PIN Vault)
-  el.btnVaultSetPin.addEventListener("click", async () => {
-    const pin = el.vaultSetupPin.value.trim();
-    if (!/^\d{4,6}$/.test(pin)) {
-      el.vaultStatusMsg.textContent = "PIN must be 4 to 6 digits.";
+  // Secret Locker
+  el.btnOpenLocker?.addEventListener("click", async () => {
+    if (!getPinHash()) {
+      const ok = await ensureLockerPasscode();
+      if (!ok) return;
+      vaultUnlocked = true;
+      switchView("locker");
       return;
     }
-    const hashed = await hashPin(pin);
-    localStorage.setItem("notepad_pin_hash", hashed);
-    el.vaultSetupPin.value = "";
-    vaultUnlocked = true;
-    updateVaultUI();
-    el.vaultStatusMsg.textContent = "Vault PIN set. You can now lock books.";
+    if (vaultUnlocked) {
+      switchView("locker");
+      return;
+    }
+    const ok = await openLockerAuthModal({
+      mode: "verify",
+      title: "🔐 Open Secret Locker",
+      desc: "Enter your 4–6 digit Locker passcode to enter.",
+      submitLabel: "Open Locker",
+    });
+    if (ok) {
+      vaultUnlocked = true;
+      switchView("locker");
+    }
   });
 
-  el.vaultGate.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const waitSec = getPinCooldownRemaining();
-    if (waitSec > 0) {
-      el.vaultStatusMsg.textContent = `Too many wrong PINs. Wait ${waitSec}s and try again.`;
+  const handleSetOrChangePasscode = async () => {
+    if (!getPinHash()) {
+      await ensureLockerPasscode();
       return;
     }
-    const entered = el.vaultGatePin.value.trim();
-    const storedHash = getPinHash();
-    if (await verifyPin(entered, storedHash)) {
-      clearPinFailures();
-      if (!storedHash.startsWith("pbkdf2:v1:")) {
-        localStorage.setItem("notepad_pin_hash", await hashPin(entered));
-      }
-      el.vaultGatePin.value = "";
-      vaultUnlocked = true;
-      updateVaultUI();
-    } else {
-      const lockSec = recordPinFailure();
-      el.vaultStatusMsg.textContent = lockSec > 0
-        ? `Too many wrong PINs. Locked for ${lockSec}s.`
-        : "Incorrect PIN. Try again.";
-      el.vaultGatePin.select();
-    }
+    await openLockerAuthModal({
+      mode: "change",
+      title: "🔑 Change Locker Passcode",
+      desc: "Enter your current passcode and choose a new 4–6 digit passcode.",
+      submitLabel: "Update Passcode",
+    });
+  };
+  el.btnLockerChangePasscode?.addEventListener("click", handleSetOrChangePasscode);
+  el.btnLockerBack?.addEventListener("click", () => switchView("settings"));
+  el.btnLockerPasscode?.addEventListener("click", handleSetOrChangePasscode);
+  el.btnLockerUnlockAll?.addEventListener("click", unlockAllLocked);
+  el.btnLockerLockExit?.addEventListener("click", () => {
+    vaultUnlocked = false;
+    lockerSelectedBookId = null;
+    switchView("dashboard");
+    showToast("Locker locked.");
   });
 
   // Deleted Notes (30-Day Trash)
@@ -3939,20 +4300,6 @@ function wireEvents() {
   el.btnTrashClose?.addEventListener("click", () => {
     trashUnlocked = false;
     updateTrashUI();
-  });
-
-  el.btnVaultLockBook.addEventListener("click", async () => {
-    const bookId = el.vaultLockSelect.value;
-    const book = books.find((b) => b.id === bookId);
-    if (!book) return;
-    await saveBook({ ...book, description: setBookLockedDesc(book.description, true) }, getActiveUserId());
-    await refreshDataFromDB();
-    updateVaultUI();
-    if (syncEngine) {
-      await syncPendingAttachments();
-      syncEngine.syncNow();
-    }
-    el.vaultStatusMsg.textContent = `"${book.title}" is now locked and synced (hidden from History & Activity).`;
   });
 
   el.btnRenameClose?.addEventListener("click", () => closeRenameModal(null));
@@ -4014,11 +4361,6 @@ function wireEvents() {
       syncEngine.syncNow();
     }
     showToast(`"${bookToLock.title}" locked & synced.`);
-  });
-
-  el.btnVaultClose.addEventListener("click", () => {
-    vaultUnlocked = false;
-    updateVaultUI();
   });
 
   // Locked Book View Controls
