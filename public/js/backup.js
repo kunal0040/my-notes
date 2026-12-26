@@ -106,31 +106,48 @@ function buildZipBlob(files) {
   return new Blob([...localParts, ...centralParts, eocd], { type: "application/zip" });
 }
 
-export function exportBookZip(book, bookEntries) {
-  const safeSlug = (book.title || "book").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "book";
-  const files = [];
+function slugify(str, fallback = "item") {
+  return (str || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || fallback;
+}
 
+function appendBookFolderFiles(files, baseDir, book, bookEntries) {
+  const sorted = [...bookEntries].sort((a, b) => {
+    const orderCmp = (a.chapter_order || 0) - (b.chapter_order || 0);
+    if (orderCmp !== 0) return orderCmp;
+    return (a.entry_date || "").localeCompare(b.entry_date || "");
+  });
+  const cleanDesc =
+    typeof book.description === "string" && book.description.startsWith("[[LOCKED]]")
+      ? book.description.slice("[[LOCKED]]".length)
+      : (book.description || "");
   const indexLines = [`# ${book.title || "Untitled Book"}`];
-  if (book.description) indexLines.push("", book.description);
+  if (cleanDesc) indexLines.push("", cleanDesc);
   indexLines.push("", "## Index");
 
-  bookEntries.forEach((ch, idx) => {
+  const chapterFiles = [];
+  sorted.forEach((ch, idx) => {
     const num = ch.chapter_order || idx + 1;
     const labelType = ch.chapter_title === "Part" ? "Part" : "Chapter";
-    const label = `${labelType} ${num}`;
+    const label = ch.title || `${labelType} ${num}`;
     const fname = `${String(num).padStart(2, "0")}-${labelType.toLowerCase()}-${num}.md`;
     indexLines.push(`- ${label} (${fname})`);
-    files.push({
-      name: `${safeSlug}/${fname}`,
+    chapterFiles.push({
+      name: `${baseDir}/${fname}`,
       content: `# ${label}\n\n${ch.content_text || ""}\n`,
     });
   });
 
-  files.unshift({
-    name: `${safeSlug}/INDEX.md`,
+  files.push({
+    name: `${baseDir}/INDEX.md`,
     content: indexLines.join("\n") + "\n",
   });
+  files.push(...chapterFiles);
+}
 
+export function exportBookZip(book, bookEntries) {
+  const safeSlug = slugify(book.title, "book");
+  const files = [];
+  appendBookFolderFiles(files, safeSlug, book, bookEntries);
   const zipBlob = buildZipBlob(files);
   downloadFile(`${safeSlug}.zip`, zipBlob, "application/zip");
 }
@@ -141,11 +158,10 @@ export async function exportAllZip() {
     getAllEntries({ includeDeleted: false, userId }),
     getAllBooks({ includeDeleted: false, userId }),
   ]);
-  const lockedBookIds = new Set(
-    books
-      .filter((b) => typeof b.description === "string" && b.description.startsWith("[[LOCKED]]"))
-      .map((b) => b.id)
-  );
+  const isBookLocked = (b) => typeof b.description === "string" && b.description.startsWith("[[LOCKED]]");
+  const isEntryLocked = (e) => typeof e.mood === "string" && e.mood.startsWith("[[LOCKED]]");
+  const lockedBookIds = new Set(books.filter(isBookLocked).map((b) => b.id));
+
   const files = [
     {
       name: "backup.json",
@@ -156,18 +172,27 @@ export async function exportAllZip() {
       ),
     },
   ];
+
+  // Standalone notes -> notes/ or Locker/notes/
   for (const e of entries) {
-    const label = e.title || e.chapter_title || "untitled";
-    const safe = label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "note";
-    const isLocked =
-      (typeof e.mood === "string" && e.mood.startsWith("[[LOCKED]]")) ||
-      (e.book_id && lockedBookIds.has(e.book_id));
-    const folder = isLocked ? "Locker" : "notes";
+    if (e.book_id) continue;
+    const label = e.title || "untitled";
+    const safe = slugify(label, "note");
+    const folder = isEntryLocked(e) ? "Locker/notes" : "notes";
     files.push({
       name: `${folder}/${safe}-${e.id.slice(0, 6)}.md`,
       content: `# ${label}\n\n${e.content_text || ""}\n`,
     });
   }
+
+  // Books & their pages -> books/<book>/ or Locker/books/<book>/
+  for (const b of books) {
+    const bookPages = entries.filter((e) => e.book_id === b.id);
+    const basePrefix = isBookLocked(b) || lockedBookIds.has(b.id) ? "Locker/books" : "books";
+    const bookSlug = `${slugify(b.title, "book")}-${b.id.slice(0, 4)}`;
+    appendBookFolderFiles(files, `${basePrefix}/${bookSlug}`, b, bookPages);
+  }
+
   downloadFile(`my-notes-backup-${dateStamp()}.zip`, buildZipBlob(files), "application/zip");
 }
 
@@ -197,12 +222,18 @@ export async function exportLockerZip() {
     },
   ];
   for (const e of lockedEntries) {
-    const label = e.title || e.chapter_title || "untitled";
-    const safe = label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "note";
+    if (e.book_id) continue;
+    const label = e.title || "untitled";
+    const safe = slugify(label, "note");
     files.push({
-      name: `Locker/${safe}-${e.id.slice(0, 6)}.md`,
+      name: `Locker/notes/${safe}-${e.id.slice(0, 6)}.md`,
       content: `# ${label}\n\n${e.content_text || ""}\n`,
     });
+  }
+  for (const b of lockedBooks) {
+    const bookPages = lockedEntries.filter((e) => e.book_id === b.id);
+    const bookSlug = `${slugify(b.title, "book")}-${b.id.slice(0, 4)}`;
+    appendBookFolderFiles(files, `Locker/books/${bookSlug}`, b, bookPages);
   }
   downloadFile(`my-notes-locker-${dateStamp()}.zip`, buildZipBlob(files), "application/zip");
 }

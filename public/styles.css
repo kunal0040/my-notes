@@ -2106,9 +2106,22 @@ body.fullscreen-mode .paper-sheet {
     gap: 8px;
   }
 
+  .paper-header .entry-meta-row {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .paper-header .entry-meta-row > .date-picker,
+  .paper-header .entry-meta-row > .view-mode-meta {
+    min-width: 0;
+    flex: 1;
+  }
+
   .entry-actions-right {
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     justify-content: flex-end;
+    flex-shrink: 0;
   }
 
   .btn {
@@ -2421,6 +2434,7 @@ body.fullscreen-mode .paper-sheet {
 }
 
 body.is-locker-mode .main-header-only,
+body.is-locker-mode .main-sidebar-only,
 body.is-locker-mode #btn-new-entry,
 body.is-locker-mode #sync-status-pill,
 body.is-locker-mode #btn-account-top,
@@ -2444,6 +2458,39 @@ body.is-locker-settings .main-settings-only {
 
 body.is-locker-settings #settings-locker-controls-card {
   display: block !important;
+}
+
+.dash-card-title-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dash-card-title-group h2 {
+  margin: 0;
+}
+
+.dash-add-icon-btn {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 7px;
+  border: 1px solid var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.14s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.dash-add-icon-btn:active {
+  transform: scale(0.9);
 }
 
 .app-toast {

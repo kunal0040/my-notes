@@ -64,10 +64,6 @@
           <button id="btn-books-top" class="btn btn-ghost btn-sm main-header-only" type="button" title="Books &amp; Chapters">
             Books
           </button>
-          <span class="locker-header-badge locker-header-only hidden">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-            Private Locker
-          </span>
           <button id="btn-locker-back-main" class="btn btn-secondary btn-sm locker-header-only hidden" type="button" title="Return to main workspace">← Back to Main</button>
         </div>
         <button id="btn-logout-top" class="icon-btn hidden" type="button" title="Sign Out" aria-label="Sign Out">
@@ -92,12 +88,12 @@
 
         <div class="sidebar-section">
           <div class="sidebar-heading">
-            <span>Books</span>
+            <span id="sidebar-books-heading">Books</span>
             <span class="activity-right" style="gap:4px;">
               <button id="btn-sidebar-books-search" type="button" class="icon-btn" style="padding:3px;min-width:24px;min-height:24px;" title="Search books &amp; pages" aria-label="Search books and pages">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
               </button>
-              <button id="btn-sidebar-books" type="button" class="btn btn-ghost btn-sm" style="padding:2px 6px;font-size:11px;">Manage</button>
+              <button id="btn-sidebar-books" type="button" class="btn btn-ghost btn-sm main-sidebar-only" style="padding:2px 6px;font-size:11px;">Manage</button>
             </span>
           </div>
           <input id="sidebar-books-search" type="search" class="input hidden" placeholder="Search books &amp; pages…" autocomplete="off" style="margin-bottom:6px;padding:5px 8px;font-size:12.5px;" />
@@ -118,7 +114,7 @@
 
         <div class="sidebar-section sidebar-scroll">
           <div class="sidebar-heading">
-            <span>Recent</span>
+            <span id="sidebar-recent-heading">Recent</span>
             <button id="btn-sidebar-recent-search" type="button" class="icon-btn" style="padding:3px;min-width:24px;min-height:24px;" title="Search recent notes" aria-label="Search recent notes">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
             </button>
@@ -644,13 +640,16 @@
         <section id="view-locker" class="view" aria-label="Private Locker">
           <div class="panel-container locker-container">
             <div class="settings-card locker-hero">
-              <div>
-                <span class="landing-kicker locker-kicker">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                  PRIVATE LOCKER
-                </span>
-                <h2 style="margin:6px 0 4px;font-size:24px;">Private Locker</h2>
-                <p id="locker-goofy-msg" class="muted-text" style="margin:0;">End-to-end encrypted space for your private books and notes.</p>
+              <div class="entry-meta-row" style="gap:10px;">
+                <div>
+                  <span class="landing-kicker locker-kicker">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    PRIVATE LOCKER
+                  </span>
+                  <h2 style="margin:6px 0 4px;font-size:24px;">Private Locker</h2>
+                  <p id="locker-goofy-msg" class="muted-text" style="margin:0;">End-to-end encrypted space for your private books and notes.</p>
+                </div>
+                <button type="button" class="btn btn-ghost btn-sm btn-back-to-note hidden">← Back</button>
               </div>
             </div>
 
@@ -658,16 +657,22 @@
               <aside class="settings-card locker-sidebar" aria-label="Locker Index">
                 <div class="locker-index-group">
                   <div class="entry-meta-row" style="margin-bottom:6px;">
-                    <h3 style="margin:0;font-size:13.5px;text-transform:uppercase;letter-spacing:0.05em;color:var(--accent);">Locked Books</h3>
-                    <span id="locker-books-count" class="muted-badge">0</span>
+                    <div class="dash-card-title-group">
+                      <h3 style="margin:0;font-size:13.5px;text-transform:uppercase;letter-spacing:0.05em;color:var(--accent);">Locked Books</h3>
+                      <span id="locker-books-count" class="muted-badge">0</span>
+                    </div>
+                    <button id="btn-locker-new-book" type="button" class="dash-add-icon-btn" title="Create Locked Book" aria-label="Create Locked Book">+</button>
                   </div>
                   <div id="locker-books-index" class="locker-index-list"></div>
                 </div>
 
                 <div class="locker-index-group" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border-subtle);">
                   <div class="entry-meta-row" style="margin-bottom:6px;">
-                    <h3 style="margin:0;font-size:13.5px;text-transform:uppercase;letter-spacing:0.05em;color:var(--accent);">Locked Notes</h3>
-                    <span id="locker-notes-count" class="muted-badge">0</span>
+                    <div class="dash-card-title-group">
+                      <h3 style="margin:0;font-size:13.5px;text-transform:uppercase;letter-spacing:0.05em;color:var(--accent);">Locked Notes</h3>
+                      <span id="locker-notes-count" class="muted-badge">0</span>
+                    </div>
+                    <button id="btn-locker-new-note" type="button" class="dash-add-icon-btn" title="Create Locked Note" aria-label="Create Locked Note">+</button>
                   </div>
                   <div id="locker-notes-index" class="locker-index-list"></div>
                 </div>
@@ -1071,6 +1076,23 @@
       </div>
       <p class="muted-text" style="margin:6px 0 10px;">Your saved words for spellcheck &amp; writing.</p>
       <div id="dict-words-list" class="tag-chips" style="gap:6px;max-height:260px;overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- Centered Glass Create Locked Book Modal -->
+  <div id="locker-new-book-modal" class="lock-screen hidden" role="dialog" aria-modal="true" aria-labelledby="locker-new-book-title">
+    <div class="lock-card glass-modal" style="max-width: 420px; text-align: left;">
+      <div class="entry-meta-row">
+        <h2 id="locker-new-book-title" style="margin:0;font-size:18px;">Create Locked Book</h2>
+        <button id="btn-locker-new-book-close" type="button" class="icon-btn" aria-label="Close">✕</button>
+      </div>
+      <p class="muted-text" style="margin:6px 0 8px;">This book will be created directly inside your Private Locker.</p>
+      <form id="locker-new-book-form" class="lock-form" style="margin-top:4px;">
+        <input id="locker-new-book-name" type="text" class="input" placeholder="Book name" maxlength="80" required autocomplete="off" />
+        <input id="locker-new-book-desc" type="text" class="input" placeholder="Book description (optional)" maxlength="200" autocomplete="off" />
+        <button type="submit" class="btn btn-primary">Create Book</button>
+        <button id="btn-locker-new-book-cancel" type="button" class="btn btn-ghost btn-sm">Cancel</button>
+      </form>
     </div>
   </div>
 

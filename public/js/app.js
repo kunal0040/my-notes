@@ -135,6 +135,8 @@ const el = {
   btnSidebarBooks: document.getElementById("btn-sidebar-books"),
   btnSidebarBooksSearch: document.getElementById("btn-sidebar-books-search"),
   sidebarBooksSearch: document.getElementById("sidebar-books-search"),
+  sidebarBooksHeading: document.getElementById("sidebar-books-heading"),
+  sidebarRecentHeading: document.getElementById("sidebar-recent-heading"),
   sidebarBooksList: document.getElementById("sidebar-books-list"),
   totalEntriesBadge: document.getElementById("total-entries-badge"),
   calendarHeatmap: document.getElementById("calendar-heatmap"),
@@ -263,6 +265,14 @@ const el = {
   lockerBooksIndex: document.getElementById("locker-books-index"),
   lockerNotesIndex: document.getElementById("locker-notes-index"),
   lockerMainContent: document.getElementById("locker-main-content"),
+  btnLockerNewBook: document.getElementById("btn-locker-new-book"),
+  btnLockerNewNote: document.getElementById("btn-locker-new-note"),
+  lockerNewBookModal: document.getElementById("locker-new-book-modal"),
+  lockerNewBookForm: document.getElementById("locker-new-book-form"),
+  lockerNewBookName: document.getElementById("locker-new-book-name"),
+  lockerNewBookDesc: document.getElementById("locker-new-book-desc"),
+  btnLockerNewBookClose: document.getElementById("btn-locker-new-book-close"),
+  btnLockerNewBookCancel: document.getElementById("btn-locker-new-book-cancel"),
   lockerAuthModal: document.getElementById("locker-auth-modal"),
   lockerAuthTitle: document.getElementById("locker-auth-title"),
   lockerAuthDesc: document.getElementById("locker-auth-desc"),
@@ -663,18 +673,26 @@ function updateEditingHeaderState() {
 function switchView(name, { updateUrl = true } = {}) {
   const prevActive =
     Object.entries(el.views).find(([, section]) => section.classList.contains("active"))?.[0] || null;
-  if (prevActive === "write" && (name === "settings" || name === "dashboard" || name === "books" || name === "archive")) {
+  if (name === "locker" && !vaultUnlocked) {
+    name = "dashboard";
+  }
+  const willBeLockerMode =
+    name === "locker" || (isLockerMode && (name === "settings" || name === "write"));
+
+  if (
+    prevActive === "write" &&
+    (willBeLockerMode
+      ? (name === "settings" || name === "locker")
+      : (name === "settings" || name === "dashboard" || name === "books" || name === "archive"))
+  ) {
     openedFromNotePage = true;
-  } else if (name === "write" || name === "login" || name === "shared") {
+  } else if (name === "write" || name === "login" || name === "shared" || !willBeLockerMode && isLockerMode) {
     openedFromNotePage = false;
   }
 
   el.html.classList.remove("is-landing-boot", "is-share-boot");
   if (name !== "about" && name !== "privacy") {
     lastNonInfoView = name;
-  }
-  if (name === "locker" && !vaultUnlocked) {
-    name = "dashboard";
   }
   if (name === "locker") {
     isLockerMode = true;
@@ -701,6 +719,8 @@ function switchView(name, { updateUrl = true } = {}) {
   }
   el.body.classList.toggle("is-locker-mode", isLockerMode);
   el.body.classList.toggle("is-locker-settings", isLockerSettings);
+  if (el.sidebarBooksHeading) el.sidebarBooksHeading.textContent = isLockerMode ? "Locked Books" : "Books";
+  if (el.sidebarRecentHeading) el.sidebarRecentHeading.textContent = isLockerMode ? "Locked Notes" : "Recent";
   el.body.classList.toggle("is-landing", name === "login");
   el.body.classList.toggle("is-share", name === "shared");
   el.body.classList.toggle("is-info", name === "about" || name === "privacy");
@@ -2385,6 +2405,8 @@ async function renderTrashNotes() {
 }
 
 let lockerSelectedBookId = null;
+let lockerShowAllBooks = false;
+let lockerShowAllNotes = false;
 
 const LOCK_ICON_SVG = `<svg class="lock-inline-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`;
 
@@ -2635,7 +2657,8 @@ function renderLockerView() {
   if (lockedBooks.length === 0) {
     el.lockerBooksIndex.innerHTML = `<p class="muted-text" style="font-size:12px;margin:2px 0;">No locked books.</p>`;
   } else {
-    for (const book of lockedBooks) {
+    const shownBooks = lockerShowAllBooks ? lockedBooks : lockedBooks.slice(0, 3);
+    for (const book of shownBooks) {
       const row = document.createElement("div");
       row.className = `locker-index-item${lockerSelectedBookId === book.id ? " active" : ""}`;
       const pages = getSortedBookPages(book.id);
@@ -2685,13 +2708,26 @@ function renderLockerView() {
       row.appendChild(kebab);
       el.lockerBooksIndex.appendChild(row);
     }
+    if (lockedBooks.length > 3) {
+      const toggleBtn = document.createElement("button");
+      toggleBtn.type = "button";
+      toggleBtn.className = "btn btn-ghost btn-sm";
+      toggleBtn.style.alignSelf = "flex-start";
+      toggleBtn.textContent = lockerShowAllBooks ? "Show less" : `Show all (${lockedBooks.length}) →`;
+      toggleBtn.addEventListener("click", () => {
+        lockerShowAllBooks = !lockerShowAllBooks;
+        renderLockerView();
+      });
+      el.lockerBooksIndex.appendChild(toggleBtn);
+    }
   }
 
   el.lockerNotesIndex.innerHTML = "";
   if (lockedNotes.length === 0) {
     el.lockerNotesIndex.innerHTML = `<p class="muted-text" style="font-size:12px;margin:2px 0;">No locked notes.</p>`;
   } else {
-    for (const note of lockedNotes) {
+    const shownNotes = lockerShowAllNotes ? lockedNotes : lockedNotes.slice(0, 3);
+    for (const note of shownNotes) {
       const row = document.createElement("div");
       row.className = "locker-index-item";
       row.innerHTML = `<span class="locker-index-title">${LOCK_ICON_SVG}${escapeHtml(formatEntryDisplayTitle(note))}</span>`;
@@ -2716,6 +2752,18 @@ function renderLockerView() {
       });
       row.appendChild(kebab);
       el.lockerNotesIndex.appendChild(row);
+    }
+    if (lockedNotes.length > 3) {
+      const toggleBtn = document.createElement("button");
+      toggleBtn.type = "button";
+      toggleBtn.className = "btn btn-ghost btn-sm";
+      toggleBtn.style.alignSelf = "flex-start";
+      toggleBtn.textContent = lockerShowAllNotes ? "Show less" : `Show all (${lockedNotes.length}) →`;
+      toggleBtn.addEventListener("click", () => {
+        lockerShowAllNotes = !lockerShowAllNotes;
+        renderLockerView();
+      });
+      el.lockerNotesIndex.appendChild(toggleBtn);
     }
   }
 
@@ -4307,12 +4355,66 @@ function wireEvents() {
     vaultUnlocked = false;
     isLockerMode = false;
     isLockerSettings = false;
+    openedFromNotePage = false;
     lockerSelectedBookId = null;
     el.body.classList.remove("is-locker-mode", "is-locker-settings");
     await refreshDataFromDB();
+    const curBook = currentEntry?.book_id ? books.find((b) => b.id === currentEntry.book_id) : null;
+    if (currentEntry && (isEntryLocked(currentEntry) || (curBook && isBookLocked(curBook)))) {
+      const visible = getVisibleEntries();
+      if (visible.length > 0) loadEntryIntoEditor(visible[0], { mode: "view" });
+      else loadEntryIntoEditor(createBlankEntry(), { mode: "write" });
+    }
     switchView("dashboard");
     showToast("Locker locked.");
   };
+
+  el.btnLockerNewNote?.addEventListener("click", async () => {
+    const created = createBlankEntry();
+    created.mood = setEntryLockedMood("", true);
+    await saveEntry(created, getActiveUserId());
+    await refreshDataFromDB();
+    loadEntryIntoEditor(created, { mode: "write" });
+    switchView("write");
+  });
+
+  const closeLockerNewBookModal = () => el.lockerNewBookModal?.classList.add("hidden");
+  el.btnLockerNewBook?.addEventListener("click", () => {
+    if (!el.lockerNewBookModal) return;
+    el.lockerNewBookName.value = "";
+    el.lockerNewBookDesc.value = "";
+    el.lockerNewBookModal.classList.remove("hidden");
+    el.lockerNewBookName.focus();
+  });
+  el.btnLockerNewBookClose?.addEventListener("click", closeLockerNewBookModal);
+  el.btnLockerNewBookCancel?.addEventListener("click", closeLockerNewBookModal);
+  el.lockerNewBookModal?.addEventListener("click", (e) => {
+    if (e.target === el.lockerNewBookModal) closeLockerNewBookModal();
+  });
+  el.lockerNewBookForm?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const title = el.lockerNewBookName.value.trim();
+    if (!title) return;
+    const desc = el.lockerNewBookDesc.value.trim();
+    const uid = getActiveUserId();
+    const newBook = {
+      id: crypto.randomUUID(),
+      user_id: uid,
+      title,
+      description: setBookLockedDesc(desc, true),
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+      deleted_at: null,
+    };
+    await saveBook(newBook, uid);
+    recordEntryActivity(uid, newBook.id);
+    closeLockerNewBookModal();
+    lockerSelectedBookId = newBook.id;
+    await refreshDataFromDB();
+    renderLockerView();
+    if (syncEngine) syncEngine.syncNow();
+    showToast(`Locked book "${title}" created.`);
+  });
 
   el.btnLockerBackMain?.addEventListener("click", exitLockerToMain);
   el.btnBackToLocker?.addEventListener("click", async () => {
