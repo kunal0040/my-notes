@@ -89,7 +89,7 @@ This project is published as the official source showcase for **my-notes** ([my-
 ## Author
 
 **Kunal Bhargav**
-GitHub: [kunal0040](https://github.com/kunal0040) · Contact: `kuja1739@gmail.com`
+GitHub: [kunal0040](https://github.com/kunal0040)
 
 Built from scratch as a personal privacy-first notes & book-writing workspace.
 
