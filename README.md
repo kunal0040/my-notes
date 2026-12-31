@@ -5,7 +5,7 @@
 **my-notes** is an offline-first, client-side encrypted personal notes and book-writing Progressive Web App designed for calm, distraction-free writing across desktop, tablet, and phone.
 
 - **Live Website:** https://my-notes-a4x.pages.dev/
-- **GitHub:** https://github.com/kunal0040/my-notes
+- **GitHub (Public Showcase):** https://github.com/kunal0040/my-notes *(application source code is kept private in `my-notes-source`)*
 
 ---
 
