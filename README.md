@@ -2,7 +2,7 @@
 
 > **A quiet niche for your thoughts.** *(`aala` — a small niche in a wall for keeping things.)*
 
-**my-notes** is an offline-first, client-side encrypted personal notes and book-writing Progressive Web App designed for calm, distraction-free writing across desktop, tablet, and phone.
+**my-notes** (`v1 - aala`) is an offline-first, client-side encrypted personal notes and book-writing Progressive Web App designed for calm, distraction-free writing across desktop, tablet, and phone.
 
 - **Live Website:** https://my-notes-a4x.pages.dev/
 - **GitHub (Public Showcase):** https://github.com/kunal0040/my-notes *(application source code is kept private in `my-notes-source`)*
@@ -17,14 +17,14 @@ Most note apps today feel cluttered, slow, or store your private thoughts in pla
 
 ## Features
 
-- **Offline-First Workspace:** Instant local reads and writes via IndexedDB with a Network-First app shell (offline cache fallback) and automatic background sync when online.
-- **Client-Side Encryption (with OTP Recovery):** Notes, books, titles, tags, dictionary words, and attachments are encrypted client-side with AES-256-GCM before syncing, with server-assisted OTP password recovery.
-- **Private Locker (In-App Privacy Lock):** Organize standalone notes or multi-chapter Books, reorder pages, pin favorites, bookmark chapters, and hide private books or notes inside separate **Locked Books** and **Locked Notes** cards behind one shared 4–6 digit passcode (isolated per user, with Forgot Passcode support).
-- **Rich Writing Tools:** Ruled paper editor, dark & warm cream open-book light themes, `#tags`, Personal Dictionary, 9 App-Wide Fonts + per-note/selection **`Aa`** font picker, **English / हिन्दी / Español** interface languages, Note History (up to 10 saved versions with live Undo/Redo), whole-word Find & Replace (per note or across an entire Book), Voice-to-Text dictation, custom themed Calendar & Time Picker, word/character/reading-time stats, and distraction-free fullscreen.
-- **Encrypted Media & Attachments:** Embed passport-sized images with newspaper-style text wrapping and one-click `✕` removal, and attach encrypted PDFs or documents per account.
-- **Activity Heatmap, Bulk Actions & Recovery:** Track daily writing activity across devices, select multiple items via long-press or **Select** mode (Export, Lock/Unlock, Restore, Delete), and recover deleted notes from the password-protected **Deleted Notes** popup for up to 30 days.
-- **Ask AI & Sharing:** Query your active note with AI assistance, copy clean note text in one click, or generate isolated read-only share links.
-- **Guest Mode & Account Safety:** Try writing immediately without an account with inline **Create Your Account** in Settings and Dashboard sync prompts, migrate Guest notes & encrypted attachments automatically on signup, set optional Date of Birth & Gender (with 7-day profile and 10-day recovery email reminders plus birthday greetings), clear entire account notes with 30-day Trash recovery (`Recover All`), or export `.zip`/`.json`/`.txt` backups anytime.
+- **Offline-First Workspace & Versioned Sync:** Instant local reads and writes via IndexedDB with a Network-First app shell (offline cache fallback), automatic background sync when online, per-entry version conflict preservation (`(Conflict Copy)`), clock-skew-safe updates, and cross-device permanent deletion tombstones.
+- **Client-Side Encryption (with OTP Recovery):** Notes, books, titles, tags, dictionary words, and file attachments are encrypted client-side with AES-256-GCM before syncing, with server-assisted OTP password recovery (up to two optional recovery emails).
+- **Private Locker (In-App Privacy Lock):** Organize standalone notes or multi-chapter Books, reorder pages, pin favorites, bookmark chapters, and hide private books or notes inside separate **Locked Books** and **Locked Notes** cards behind a salted per-PIN PBKDF2-SHA256 passcode (isolated per user, with Forgot Passcode support and dedicated Locker `.zip` / `.pdf` exports).
+- **Rich Writing Tools:** Ruled paper editor, **Dark** & **Warm Cream Open-Book Light** themes, `#tags`, Personal Dictionary (with floating selection bubble), 9 App-Wide Fonts + per-note/selection **`Aa`** font picker, **English / हिन्दी / Español** interface languages, floating **Note History** (up to 10 saved versions with live Undo/Redo), whole-word Find & Replace (per note or across an entire Book), Voice-to-Text dictation, custom themed Calendar & Time Picker, word/character/reading-time stats, and distraction-free fullscreen.
+- **MS Word-Style Media & Attachments:** Embed passport-sized images with left/right newspaper text wrapping (switchable via double-tap, long-press, or `←`/`→` button) and `✕` removal, plus encrypted PDF and document attachments per account.
+- **Multi-Page PDF & Attachment-Aware `.zip` Exports:** Export individual notes as `.pdf` or `.txt`, individual books as `.zip` or multi-page `.pdf` (with centered cover title, creation date, and chapter index with exact page numbers), or full `.zip` backups that bundle and restore embedded images and PDFs.
+- **Activity Heatmap, Bulk Actions & Recovery:** Track daily writing activity across `Mon`–`Sun` weekday rows with 14-week `<` / `>` date-range navigation (starting from your account or guest creation date), long-press to select multiple items (Export, Lock/Unlock, Restore, Delete), and recover deleted notes from the password-protected **Deleted Notes** table/modal for up to 30 days.
+- **Ask AI, Sharing & Guest Mode:** Query your active note with AI assistance, generate isolated read-only share links, or start immediately in Guest Mode with inline **Create Your Account** and automatic Guest-to-account migration.
 
 ---
 
@@ -32,7 +32,7 @@ Most note apps today feel cluttered, slow, or store your private thoughts in pla
 
 - **Frontend:** Vanilla HTML5, CSS3, ES Modules (Zero external UI frameworks)
 - **Local Storage & Offline:** IndexedDB (`notepad-db`), Service Worker (Network-First app shell with offline cache fallback; Cache-First static assets)
-- **Security & Crypto:** Web Crypto API (`AES-256-GCM`, `PBKDF2-SHA256`, `HMAC-SHA256` 30-day sessions with password-change invalidation), Private Locker passcode
+- **Security & Crypto:** Web Crypto API (`AES-256-GCM`, `PBKDF2-SHA256`, `HMAC-SHA256` 30-day sessions with password-change invalidation), Private Locker salted PBKDF2 passcode
 - **Voice Input:** Browser Web Speech API (`SpeechRecognition`)
 - **Backend & Database:** Cloudflare Pages Functions + Cloudflare D1 (SQLite)
 - **AI Integration:** Cloudflare Workers AI / OpenRouter API
@@ -41,33 +41,36 @@ Most note apps today feel cluttered, slow, or store your private thoughts in pla
 
 ## Screenshots
 
-### Desktop (`1280×800`)
-| Landing & Sign In | Dashboard |
+### Desktop (`1280×800`) — Dark & Light Themes
+| Landing (Dark) | Landing (Light) |
 |---|---|
-| ![Desktop Landing](docs/screenshots/01-desktop-landing.png) | ![Desktop Dashboard](docs/screenshots/02-desktop-dashboard.png) |
+| ![Desktop Dark Landing](docs/screenshots/01-desktop-dark-landing.png) | ![Desktop Light Landing](docs/screenshots/02-desktop-light-landing.png) |
 
-| Editor (Write Mode) | Manage Books |
+| Dashboard (Dark) | Dashboard (Light) |
 |---|---|
-| ![Desktop Editor](docs/screenshots/03-desktop-editor.png) | ![Desktop Books](docs/screenshots/04-desktop-books.png) |
+| ![Desktop Dark Dashboard](docs/screenshots/03-desktop-dark-dashboard.png) | ![Desktop Light Dashboard](docs/screenshots/04-desktop-light-dashboard.png) |
 
-| Private Locker |
-|---|
-| ![Desktop Private Locker](docs/screenshots/05-desktop-locker.png) |
+| Editor with Image & PDF (Dark) | Editor with Image & PDF (Light) |
+|---|---|
+| ![Desktop Dark Editor](docs/screenshots/05-desktop-dark-editor.png) | ![Desktop Light Editor](docs/screenshots/06-desktop-light-editor.png) |
+
+| Books & Chapters (Dark) | Settings & Backup (Dark) | Private Locker (Dark) |
+|---|---|---|
+| ![Desktop Dark Books](docs/screenshots/07-desktop-dark-books.png) | ![Desktop Dark Settings](docs/screenshots/08-desktop-dark-settings.png) | ![Desktop Dark Locker](docs/screenshots/09-desktop-dark-locker.png) |
 
 ### Tablet (`768×1024`)
-| Tablet Dashboard | Tablet Editor (View Mode) |
+| Tablet Dashboard (Dark) | Tablet Editor (Light) |
 |---|---|
-| ![Tablet Dashboard](docs/screenshots/06-tablet-dashboard.png) | ![Tablet Editor](docs/screenshots/07-tablet-editor.png) |
+| ![Tablet Dark Dashboard](docs/screenshots/10-tablet-dark-dashboard.png) | ![Tablet Light Editor](docs/screenshots/11-tablet-light-editor.png) |
 
 ### Mobile (`390×844`)
-| Mobile Dashboard | Mobile Editor (`f` / `≡` / `Aa`) | Mobile Private Locker |
-|---|---|---|
-| ![Mobile Dashboard](docs/screenshots/08-mobile-dashboard.png) | ![Mobile Editor](docs/screenshots/09-mobile-editor.png) | ![Mobile Private Locker](docs/screenshots/10-mobile-locker.png) |
+| Mobile Dashboard (Dark) | Mobile Dashboard (Light) |
+|---|---|
+| ![Mobile Dark Dashboard](docs/screenshots/12-mobile-dark-dashboard.png) | ![Mobile Light Dashboard](docs/screenshots/13-mobile-light-dashboard.png) |
 
-### Feature Highlights
-| Desktop Settings Grid & Inline Export | Editor (`Aa` Font Picker) | Warm Cream Light Theme |
+| Mobile Editor (Dark) | Mobile Editor (Light) | Mobile Private Locker (Dark) |
 |---|---|---|
-| ![Settings](docs/screenshots/v13-settings-grid.png) | ![Editor Font](docs/screenshots/v13-editor-font-img.png) | ![Light Theme](docs/screenshots/v13-light-theme.png) |
+| ![Mobile Dark Editor](docs/screenshots/14-mobile-dark-editor.png) | ![Mobile Light Editor](docs/screenshots/15-mobile-light-editor.png) | ![Mobile Dark Locker](docs/screenshots/16-mobile-dark-locker.png) |
 
 ---
 
@@ -82,7 +85,7 @@ See [CHANGELOG.md](CHANGELOG.md) for what's included in `v1 - aala`.
 ## License
 
 Copyright © 2026 **Kunal Bhargav**.
-This project is published as the official source showcase for **my-notes** ([my-notes-a4x.pages.dev](https://my-notes-a4x.pages.dev/)). See [LICENSE](LICENSE) for license details.
+This project is published as the official showcase for **my-notes** ([my-notes-a4x.pages.dev](https://my-notes-a4x.pages.dev/)). See [LICENSE](LICENSE) for license details.
 
 ---
 
