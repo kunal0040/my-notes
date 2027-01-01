@@ -44,33 +44,33 @@ Most note apps today feel cluttered, slow, or store your private thoughts in pla
 ### Desktop (`1280×800`) — Dark & Light Themes
 | Landing (Dark) | Landing (Light) |
 |---|---|
-| ![Desktop Dark Landing](docs/screenshots/01-desktop-dark-landing.png) | ![Desktop Light Landing](docs/screenshots/02-desktop-light-landing.png) |
+| ![Desktop Dark Landing](docs/screenshots/01-desktop-dark-landing.jpg) | ![Desktop Light Landing](docs/screenshots/02-desktop-light-landing.jpg) |
 
 | Dashboard (Dark) | Dashboard (Light) |
 |---|---|
-| ![Desktop Dark Dashboard](docs/screenshots/03-desktop-dark-dashboard.png) | ![Desktop Light Dashboard](docs/screenshots/04-desktop-light-dashboard.png) |
+| ![Desktop Dark Dashboard](docs/screenshots/03-desktop-dark-dashboard.jpg) | ![Desktop Light Dashboard](docs/screenshots/04-desktop-light-dashboard.jpg) |
 
 | Editor with Image & PDF (Dark) | Editor with Image & PDF (Light) |
 |---|---|
-| ![Desktop Dark Editor](docs/screenshots/05-desktop-dark-editor.png) | ![Desktop Light Editor](docs/screenshots/06-desktop-light-editor.png) |
+| ![Desktop Dark Editor](docs/screenshots/05-desktop-dark-editor.jpg) | ![Desktop Light Editor](docs/screenshots/06-desktop-light-editor.jpg) |
 
 | Books & Chapters (Dark) | Settings & Backup (Dark) | Private Locker (Dark) |
 |---|---|---|
-| ![Desktop Dark Books](docs/screenshots/07-desktop-dark-books.png) | ![Desktop Dark Settings](docs/screenshots/08-desktop-dark-settings.png) | ![Desktop Dark Locker](docs/screenshots/09-desktop-dark-locker.png) |
+| ![Desktop Dark Books](docs/screenshots/07-desktop-dark-books.jpg) | ![Desktop Dark Settings](docs/screenshots/08-desktop-dark-settings.jpg) | ![Desktop Dark Locker](docs/screenshots/09-desktop-dark-locker.jpg) |
 
 ### Tablet (`768×1024`)
 | Tablet Dashboard (Dark) | Tablet Editor (Light) |
 |---|---|
-| ![Tablet Dark Dashboard](docs/screenshots/10-tablet-dark-dashboard.png) | ![Tablet Light Editor](docs/screenshots/11-tablet-light-editor.png) |
+| ![Tablet Dark Dashboard](docs/screenshots/10-tablet-dark-dashboard.jpg) | ![Tablet Light Editor](docs/screenshots/11-tablet-light-editor.jpg) |
 
 ### Mobile (`390×844`)
 | Mobile Dashboard (Dark) | Mobile Dashboard (Light) |
 |---|---|
-| ![Mobile Dark Dashboard](docs/screenshots/12-mobile-dark-dashboard.png) | ![Mobile Light Dashboard](docs/screenshots/13-mobile-light-dashboard.png) |
+| ![Mobile Dark Dashboard](docs/screenshots/12-mobile-dark-dashboard.jpg) | ![Mobile Light Dashboard](docs/screenshots/13-mobile-light-dashboard.jpg) |
 
 | Mobile Editor (Dark) | Mobile Editor (Light) | Mobile Private Locker (Dark) |
 |---|---|---|
-| ![Mobile Dark Editor](docs/screenshots/14-mobile-dark-editor.png) | ![Mobile Light Editor](docs/screenshots/15-mobile-light-editor.png) | ![Mobile Dark Locker](docs/screenshots/16-mobile-dark-locker.png) |
+| ![Mobile Dark Editor](docs/screenshots/14-mobile-dark-editor.jpg) | ![Mobile Light Editor](docs/screenshots/15-mobile-light-editor.jpg) | ![Mobile Dark Locker](docs/screenshots/16-mobile-dark-locker.jpg) |
 
 ---
 
